@@ -12,12 +12,18 @@ import { useState } from 'react';
 // right:  오른쪽에 넣을 내용 (예: 오늘 날짜)
 export default function SiteHeader({ util = [], groups = [], onBrandClick, right = null }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  // 메뉴를 클릭한 직후에는 펼침 메뉴를 닫아 두고, 커서가 메뉴 밖으로 나가면 다시 열 수 있게 해요
+  const [megaClosed, setMegaClosed] = useState(false);
   const hasMega = groups.some(g => g.items && g.items.length > 0);
 
   // 링크를 누르면 원래 동작을 그대로 실행 (주소가 있으면 그 자리로 이동)
-  const run = (entry, closeMobile) => (e) => {
+  const run = (entry, closeMobile, closeMega) => (e) => {
     if (!entry.href) e.preventDefault();
     if (closeMobile) setMobileOpen(false);
+    if (closeMega) {
+      setMegaClosed(true);
+      if (e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
+    }
     if (entry.onClick) entry.onClick();
   };
 
@@ -52,11 +58,11 @@ export default function SiteHeader({ util = [], groups = [], onBrandClick, right
           <span className="logo-txt">안전보건 통합관리시스템</span>
         </a>
 
-        <nav className="gnb" aria-label="주 메뉴">
+        <nav className={'gnb' + (megaClosed ? ' mega-off' : '')} aria-label="주 메뉴" onMouseLeave={() => setMegaClosed(false)}>
           <ul>
             {groups.map(g => (
               <li key={g.key}>
-                <a href={g.href || '#'} className={g.active ? 'on' : undefined} onClick={run(g, false)}>{g.label}</a>
+                <a href={g.href || '#'} className={g.active ? 'on' : undefined} onClick={run(g, false, true)}>{g.label}</a>
               </li>
             ))}
           </ul>
@@ -69,7 +75,7 @@ export default function SiteHeader({ util = [], groups = [], onBrandClick, right
                     <ul key={g.key}>
                       {(g.items || []).map(it => (
                         <li key={it.key}>
-                          <a href={it.href || '#'} className={it.active ? 'on' : undefined} onClick={run(it, false)}>{it.label}</a>
+                          <a href={it.href || '#'} className={it.active ? 'on' : undefined} onClick={run(it, false, true)}>{it.label}</a>
                         </li>
                       ))}
                     </ul>

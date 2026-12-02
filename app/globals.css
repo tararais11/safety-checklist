@@ -212,7 +212,8 @@ a.link-box:hover .quick-go{color:var(--red);}
 .crumb{display:flex;flex-wrap:wrap;gap:8px;margin:0;font-size:13px;color:rgba(255,255,255,.62);}
 .crumb i{margin-right:8px;font-style:normal;}
 .page-head .bar{display:none;}
-.page-head h1{position:relative;margin:10px 0 0;padding-left:0;color:#fff;font-size:clamp(26px,2.6vw,32px);font-weight:800;line-height:1.3;letter-spacing:-0.02em;}
+.page-head h1{position:relative;display:inline-block;margin:10px 0 0;padding:0 0 10px;color:#fff;font-size:clamp(26px,2.6vw,32px);font-weight:800;line-height:1.3;letter-spacing:-0.02em;}
+.page-head h1:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--red);}
 .page-head .lead{margin:8px 0 0;padding-left:0;font-size:15px;line-height:1.6;color:rgba(255,255,255,.72);}
 
 /* 하위 탭: 흰 띠 위 밑줄 탭 (카드 화면과 자연스럽게 이어지도록) */
@@ -346,7 +347,8 @@ a.link-box:hover .quick-go{color:var(--red);}
 /* 카드 */
 .panel{background:#fff;border:1px solid var(--line-soft);border-radius:var(--radius);box-shadow:var(--shadow-card);padding:28px 32px;}
 .panel-head{position:relative;padding:0 0 16px 0;margin-bottom:6px;border-bottom:1px solid var(--line-soft);}
-.panel-head h2{font-size:20px;font-weight:800;}
+.panel-head h2{position:relative;align-self:stretch;display:flex;align-items:center;font-size:20px;font-weight:800;}
+.panel-head h2:after{content:"";position:absolute;left:0;right:0;bottom:-17px;height:2px;background:var(--red);}
 .cycle-label{display:inline-flex;align-items:center;padding:4px 12px;border-radius:999px;background:var(--canvas);font-size:13px;font-weight:600;color:var(--muted);}
 
 /* 안내 상자 */

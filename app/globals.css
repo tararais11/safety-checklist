@@ -888,7 +888,7 @@ a.file-link:hover .file-chip{background:#e9ecef;}
   .quick-box:nth-child(2n+1){border-right:1px solid var(--line);}
   .svc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
   .step-boxes{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;}
-  .step-boxes li::after{display:none;}
+  .step-boxes li::after,.step-boxes li:not(:last-child)::after{display:none;}
   .link-boxes{grid-template-columns:1fr;gap:12px;}
   .sec-tit{margin-bottom:36px;}
   .foot-row{flex-direction:column;gap:24px;}
@@ -998,3 +998,6 @@ a.file-link:hover .file-chip{background:#e9ecef;}
   .hero-login .hero-inner{padding-top:62px;}
   .hero-login .hero-photo img{bottom:auto;height:max(100%,1000px);object-position:center 30%;}
 }
+
+/* 로그인 화면 HOW TO START 'STEP 01' 글자 (평가 생성 화면의 번호 원 스타일과 분리) */
+.step-boxes .step-no{display:inline;flex:none;width:auto;height:auto;border-radius:0;background:none;font-size:13px;font-weight:800;letter-spacing:.14em;color:var(--red);}

@@ -161,6 +161,7 @@ export default function LoginPage() {
               >
                 <option value="">직책을 선택해주세요</option>
                 <option value="현장소장">현장소장</option>
+                <option value="현장관리자">현장관리자</option>
                 <option value="안전보건관리책임자">안전보건관리책임자</option>
                 <option value="안전관리자">안전관리자</option>
                 <option value="관리감독자">관리감독자</option>

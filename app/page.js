@@ -856,80 +856,102 @@ function DashboardInner() {
 
       {view === 'yearly' && isAdmin && (
         <>
-          <div className="tabs">
-            {availableYears.map(y => (
-              <div key={y} className={"tab" + (selectedYear === y ? " active" : "")} onClick={() => setSelectedYear(y)}>
-                {y}년{y === thisYear ? ' (현재)' : ''}
-              </div>
-            ))}
-          </div>
-
-          <div className="tabs" style={{marginTop:8}}>
-            {PERIODS.map(p => {
-              const pItems = items.filter(i => i.period === p.key);
-              if (pItems.length === 0) return null;
-              return (
-                <div key={p.key} className={"tab" + (yearlyPeriod === p.key ? " active" : "")} onClick={() => { setYearlyPeriod(p.key); setExpandedYearlyItem(null); }}>
-                  {p.label}
-                  <span className="count">{pItems.length}</span>
+        <div className="ws">
+          {/* 왼쪽: 연도 + 주기 */}
+          <aside className="ws-side">
+            <div className="ws-side-tit">연도</div>
+            <div className="year-pills">
+              {availableYears.map(y => (
+                <div key={y} className={"year-pill" + (selectedYear === y ? " on" : "")} onClick={() => setSelectedYear(y)}>
+                  {y}{y === thisYear && <small>현재</small>}
                 </div>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+            <div className="ws-side-tit" style={{marginTop:18}}>점검 주기</div>
+            <nav className="period-nav">
+              {PERIODS.map(p => {
+                const pItems = items.filter(i => i.period === p.key);
+                if (pItems.length === 0) return null;
+                const yDone = pItems.filter(i => doneMap[i.id]?.has(String(selectedYear))).length;
+                return (
+                  <div key={p.key} className={"period-link" + (yearlyPeriod === p.key ? " on" : "")} onClick={() => { setYearlyPeriod(p.key); setExpandedYearlyItem(null); }}>
+                    <div className="pl-top">
+                      <span className="pl-name">{p.label} 점검</span>
+                      <span className="pl-count">{pItems.length}항목</span>
+                    </div>
+                    <div className="pl-unit">{selectedYear}년 완료 {yDone}건</div>
+                  </div>
+                );
+              })}
+            </nav>
+          </aside>
 
-          <div className="panel">
-          {PERIODS.filter(p => p.key === yearlyPeriod).map((p, pIdx) => {
+          {/* 오른쪽: 기록 */}
+          <section className="ws-main">
+          {PERIODS.filter(p => p.key === yearlyPeriod).map((p) => {
             const pItems = items.filter(i => i.period === p.key);
             if (pItems.length === 0) return (
-              <div key={p.key} className="empty">이 주기에는 아직 항목이 없어요.</div>
+              <div key={p.key} className="empty-card">이 주기에는 아직 항목이 없어요.</div>
             );
+            const yDone = pItems.filter(i => doneMap[i.id]?.has(String(selectedYear))).length;
+            const yFiles = pItems.filter(i => Object.keys(fileMap[i.id] || {}).some(ck => ck === String(selectedYear))).length;
+            const yPct = Math.round((yDone / pItems.length) * 100);
             return (
-              <div key={p.key} style={{
-                marginTop: pIdx === 0 ? 4 : 14,
-                background:'var(--panel)', border:'1px solid var(--line)', borderRadius:6,
-                padding:'16px 18px',
-              }}>
-                <div style={{
-                  fontSize:16, fontWeight:800, margin:'0 0 10px', color:'var(--safety)',
-                  display:'flex', alignItems:'center', gap:8,
-                }}>
-                  <span style={{width:5, height:16, background:'var(--safety)', borderRadius:2, display:'inline-block'}}></span>
-                  {p.label} 항목
+              <div key={p.key}>
+                <div className="ws-title">
+                  <div>
+                    <div className="ws-eyebrow">{selectedYear}년 기록</div>
+                    <h2>{p.label} 점검 기록 <span className="ws-count">{pItems.length}항목</span></h2>
+                  </div>
                 </div>
-                {pItems.map(item => {
+
+                <div className="kpi-row">
+                  <div className="kpi kpi-main">
+                    <div className="ring" style={{ '--p': yPct }}><span>{yPct}<small>%</small></span></div>
+                    <div>
+                      <div className="kpi-lbl">{selectedYear}년 완료율</div>
+                      <div className="kpi-sub">{pItems.length}개 항목 중 {yDone}개 완료</div>
+                    </div>
+                  </div>
+                  <div className="kpi"><div className="kpi-lbl">완료</div><div className="kpi-num ok">{yDone}<small>건</small></div></div>
+                  <div className="kpi"><div className="kpi-lbl">미완료</div><div className="kpi-num">{pItems.length - yDone}<small>건</small></div></div>
+                  <div className="kpi"><div className="kpi-lbl">증빙 있는 항목</div><div className="kpi-num">{yFiles}<small>건</small></div></div>
+                </div>
+
+                <div className="task-list">
+                {pItems.map((item, idx) => {
                   const done = !!doneMap[item.id]?.has(String(selectedYear));
                   const yearFiles = Object.entries(fileMap[item.id] || {})
                     .filter(([ck]) => ck === String(selectedYear))
                     .sort((a, b) => a[0].localeCompare(b[0]));
                   const isOpen = expandedYearlyItem === item.id;
                   return (
-                    <div key={item.id}>
-                      <div className="item" style={{cursor: yearFiles.length ? 'pointer' : 'default'}}
+                    <div key={item.id} className={"task" + (isOpen ? " is-open" : "")}>
+                      <div className="item task-row" style={{cursor: yearFiles.length ? 'pointer' : 'default'}}
                         onClick={async () => {
                           if (!yearFiles.length) return;
                           if (isOpen) { setExpandedYearlyItem(null); return; }
                           setExpandedYearlyItem(item.id);
                           await Promise.all(yearFiles.map(([, f]) => getSignedUrl(f.path)));
                         }}>
+                        <span className="task-no">{String(idx + 1).padStart(2, '0')}</span>
                         <div className="item-body">
                           <div className="item-name">{item.name}</div>
                           <div className="item-meta">
-                            {done ? <span className="badge ok">완료</span> : <span className="badge warn">미완료</span>}
-                            {' '}{selectedYear}년
-                            {yearFiles.length > 0 && <span style={{marginLeft:6}}><ClipIcon /> 첨부 {yearFiles.length}건 {isOpen ? '▲' : '▼'}</span>}
+                            {yearFiles.length > 0
+                              ? <span className="file-chip"><ClipIcon /> 첨부 {yearFiles.length}건 · {isOpen ? '접기' : '눌러서 보기'}</span>
+                              : <span className="file-none">첨부 없음</span>}
                           </div>
                         </div>
+                        <span className={"status-pill" + (done ? " ok" : "")}>{done ? '완료' : '미완료'}</span>
                       </div>
                       {isOpen && yearFiles.length > 0 && (
-                        <div style={{
-                          background:'#fbfaf6', border:'1px solid var(--line)', borderRadius:4,
-                          padding:'12px 16px', margin:'2px 0 10px', fontSize:12.5, lineHeight:1.8,
-                        }}>
+                        <div className="task-drawer">
                           {yearFiles.map(([ck, f]) => (
-                            <div key={ck} style={{display:'flex', justifyContent:'space-between', gap:10}}>
+                            <div key={ck} className="file-line">
                               <span><ClipIcon /> {f.name} <span style={{color:'var(--muted)'}}>({ck})</span></span>
                               {signedUrls[f.path] ? (
-                                <a href={signedUrls[f.path]} target="_blank" rel="noopener noreferrer" style={{color:'var(--safety)', flexShrink:0}}>
+                                <a href={signedUrls[f.path]} target="_blank" rel="noopener noreferrer" className="add-btn file-dl">
                                   보기 ↗
                                 </a>
                               ) : (
@@ -942,10 +964,12 @@ function DashboardInner() {
                     </div>
                   );
                 })}
+                </div>
               </div>
             );
           })}
-          </div>
+          </section>
+        </div>
         </>
       )}
 

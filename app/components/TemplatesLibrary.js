@@ -61,39 +61,51 @@ export default function TemplatesLibrary({ note }) {
 
   return (
     <>
-      {note && (
-        <div style={{marginBottom:14, background:'var(--safety-dim)', border:'1.5px solid var(--safety)', borderRadius:4, padding:'12px 16px', color:'var(--safety)', fontWeight:700, fontSize:13.5}}>
-          {note}
-        </div>
-      )}
+      {note && <div className="disclaimer">{note}</div>}
 
-      <div className="tabs">
-        {allCategories.map(cat => (
-          <div key={cat} className={"tab" + (category === cat ? " active" : "")} onClick={() => setCategory(cat)}>
-            {cat}<span className="count">{templates.filter(t => (t.category || '일반') === cat).length}</span>
-          </div>
-        ))}
-      </div>
+      <div className="ws">
+        <aside className="ws-side">
+          <div className="ws-side-tit">양식 분류</div>
+          <nav className="period-nav">
+            {allCategories.map(cat => (
+              <div key={cat} className={"period-link folder-link" + (category === cat ? " on" : "")} onClick={() => setCategory(cat)}>
+                <div className="pl-top">
+                  <span className="pl-name">{cat}</span>
+                  <span className="pl-count">{templates.filter(t => (t.category || '일반') === cat).length}</span>
+                </div>
+              </div>
+            ))}
+          </nav>
+        </aside>
 
-      <div className="panel panel-scroll">
-        {filteredTemplates.length === 0 && <div className="empty">이 카테고리에는 아직 올라온 양식이 없어요.</div>}
-        {filteredTemplates.map(tpl => (
-          <div className="item" key={tpl.id}>
-            <div className="item-body">
-              <div className="item-name with-ico"><span className="row-ico"><ActionIcon name="doc" /></span>{tpl.file_name}</div>
-              <div className="item-meta">{new Date(tpl.created_at).toLocaleDateString('ko-KR')} 업로드</div>
-            </div>
-            <div className="item-actions">
-              <button
-                className="icon-btn"
-                onClick={() => downloadTemplate(tpl)}
-                style={{fontSize:13, fontWeight:700, padding:'6px 12px', color:'var(--safety)', display:'flex', alignItems:'center', gap:5}}
-              >
-                <ClipIcon size={13} /> 다운로드
-              </button>
+        <section className="ws-main">
+          <div className="ws-title">
+            <div>
+              <div className="ws-eyebrow">양식함</div>
+              <h2>{category} <span className="ws-count">{filteredTemplates.length}개</span></h2>
             </div>
           </div>
-        ))}
+
+          {filteredTemplates.length === 0 && <div className="empty-card">이 분류에는 아직 올라온 양식이 없어요.</div>}
+
+          <div className="file-grid">
+            {filteredTemplates.map(tpl => {
+              const ext = ((tpl.file_name || '').split('.').pop() || '').toLowerCase();
+              return (
+                <div className="file-card" key={tpl.id}>
+                  <div className={"file-type ft-" + ext}>{ext ? ext.toUpperCase() : 'FILE'}</div>
+                  <div className="file-name" title={tpl.file_name}>{tpl.file_name}</div>
+                  <div className="file-date">{new Date(tpl.created_at).toLocaleDateString('ko-KR')} 업로드</div>
+                  <div className="file-foot">
+                    <button className="add-btn file-dl" onClick={() => downloadTemplate(tpl)}>
+                      <ClipIcon size={13} /> 다운로드
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
       </div>
     </>
   );

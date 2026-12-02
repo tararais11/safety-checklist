@@ -158,93 +158,112 @@ export default function AdminEvalReviewPanel() {
     return (
       <>
         {error && <div className="disclaimer">{error}</div>}
-        <div style={{display:'flex', gap:10, marginBottom:14, alignItems:'center', justifyContent:'space-between'}} className="no-print">
-          <button
-            onClick={() => setOpenEval(null)}
-            style={{
-              padding:'10px 18px', background:'var(--ink)', color:'#fff', border:'none',
-              borderRadius:6, fontSize:14, fontWeight:700, cursor:'pointer',
-            }}
-          >
+        <div className="doc-toolbar no-print">
+          <button className="back-link" onClick={() => setOpenEval(null)}>
             ← 평가 목록으로
           </button>
-          <div style={{display:'flex', gap:10}}>
-            <button className="add-btn" style={{fontSize:12, padding:'6px 12px'}} onClick={() => window.print()}>🖨 PDF로 저장 / 인쇄</button>
+          <div className="doc-toolbar-r">
+            <button className="add-btn btn-ghost-dark" onClick={() => window.print()}>PDF로 저장 / 인쇄</button>
             {openEval.status !== 'pending' && (
-              <button className="icon-btn" style={{color:'var(--warn)'}} onClick={cancelSubmission}>제출취소 (다시 작성하게 하기)</button>
+              <button className="icon-btn text-btn" data-tone="danger" onClick={cancelSubmission}>제출취소 (다시 작성하게 하기)</button>
             )}
-            <button className="icon-btn" style={{color:'var(--warn)'}} onClick={() => deleteEvaluation(openEval)}>평가 삭제</button>
+            <button className="icon-btn text-btn" data-tone="danger" onClick={() => deleteEvaluation(openEval)}>평가 삭제</button>
           </div>
         </div>
 
-        <div className="panel review-live-panel">
-          <div className="panel-head">
-            <h2>{openEval.eval_templates?.title} — {vendorLabel}</h2>
-            <div className="cycle-label">{statusLabel[openEval.status]}</div>
+        <div className="ev-summary no-print">
+          <div className="ev-sum-main">
+            <span className={"status-pill st-" + openEval.status}>{statusLabel[openEval.status]}</span>
+            <div className="ev-co">{vendorLabel}</div>
+            <h2>{openEval.eval_templates?.title}</h2>
+            <div className="ev-sum-meta">
+              <span>평가기간 <b>{openEval.period_start} ~ {openEval.period_end}</b></span>
+              {openEval.eval_templates?.legal_basis && <span>근거 <b>{openEval.eval_templates.legal_basis}</b></span>}
+              <span>증빙 제출 <b>{reviewRows.filter(r => r.files && r.files.length > 0).length} / {reviewRows.length}개 항목</b></span>
+            </div>
           </div>
-          {openEval.eval_templates?.legal_basis && (
-            <div style={{fontSize:12.5, color:'var(--muted)', marginBottom:14}}>근거: {openEval.eval_templates.legal_basis}</div>
-          )}
+        </div>
 
-          {reviewRows.map((row, idx) => (
-            <div key={row.criterion.id} style={{borderTop:'1px solid #eee6d3', padding:'16px 4px'}}>
-              <div style={{fontWeight:700, fontSize:14.5, marginBottom:4}}>
-                {row.criterion.content} <span style={{color:'var(--muted)', fontWeight:500, fontSize:12}}>({row.criterion.is_bonus ? '가점' : '배점'} {row.criterion.max_score})</span>
-                {row.criterion.is_bonus && <span className="badge" style={{marginLeft:6, background:'var(--ok-bg)', color:'var(--ok)'}}>가점 항목</span>}
+        <div className="ws ws-right review-live-panel">
+          <section className="ws-main">
+            <div className="ws-title">
+              <div>
+                <div className="ws-eyebrow">검토하기</div>
+                <h2>평가 항목 <span className="ws-count">{reviewRows.length}개</span></h2>
               </div>
-              <div style={{fontSize:13, color:'var(--muted)', whiteSpace:'pre-wrap', marginBottom:10}}>{row.criterion.criteria_text}</div>
-              {(row.files && row.files.length > 0) ? (
-                <div style={{display:'flex', flexDirection:'column', gap:6, marginBottom:8}}>
-                  {row.files.map(f => (
-                    <ResponseFileLink key={f.id} path={f.file_url} name={f.file_name} getSignedUrl={getSignedUrl} />
-                  ))}
+            </div>
+            <div className="crit-list">
+          {reviewRows.length === 0 && <div className="empty-card">이 평가에는 평가 항목이 없어요.</div>}
+          {reviewRows.map((row, idx) => (
+            <div key={row.criterion.id} className="crit-card">
+              <div className="cc-head">
+                <span className="crit-no">{String(idx + 1).padStart(2, '0')}</span>
+                <div className="item-body">
+                  <div className="item-name">{row.criterion.content}</div>
+                  {row.criterion.criteria_text && <div className="crit-text">{row.criterion.criteria_text}</div>}
                 </div>
-              ) : (
-                <div style={{fontSize:12.5, color:'var(--warn)', fontWeight:700, marginBottom:8}}>⚠ 협력업체가 아직 증빙자료를 첨부하지 않았어요.</div>
-              )}
-              {row.response.vendor_comment && (
-                <div style={{marginTop:8, background:'#fbfaf6', border:'1px solid var(--line)', borderRadius:4, padding:'8px 10px', fontSize:12.5}}>
-                  <span style={{fontWeight:700, color:'var(--muted)', fontSize:11}}>협력업체 부연설명</span>
-                  <div style={{whiteSpace:'pre-wrap', marginTop:2}}>{row.response.vendor_comment}</div>
+                <span className={"score-pill" + (row.criterion.is_bonus ? " bonus" : "")}>{row.criterion.is_bonus ? '가점 ' : '배점 '}{row.criterion.max_score}<small>점</small></span>
+              </div>
+
+              <div className="cc-grid">
+                <div className="cc-box">
+                  <div className="cc-lbl">협력업체 증빙자료</div>
+                  {(row.files && row.files.length > 0) ? (
+                    <div className="cc-files">
+                      {row.files.map(f => (
+                        <ResponseFileLink key={f.id} path={f.file_url} name={f.file_name} getSignedUrl={getSignedUrl} />
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="cc-warn">협력업체가 아직 증빙자료를 첨부하지 않았어요.</div>
+                  )}
+                  {row.response.vendor_comment && (
+                    <div className="cc-quote">
+                      <div className="cc-lbl">협력업체 부연설명</div>
+                      <div className="cc-comment">{row.response.vendor_comment}</div>
+                    </div>
+                  )}
                 </div>
-              )}
-              <div style={{display:'flex', gap:10, marginTop:10}}>
-                <input
-                  type="number" placeholder="점수" min={0} max={row.criterion.max_score}
-                  value={row.response.review_score}
-                  onChange={e => saveReviewRow(idx, 'review_score', e.target.value)}
-                  style={{width:100, padding:'9px 11px', border:'1px solid var(--line)', borderRadius:4, fontSize:13.5}}
-                />
-                <input
-                  type="text" placeholder="검토의견"
-                  value={row.response.review_comment}
-                  onChange={e => saveReviewRow(idx, 'review_comment', e.target.value)}
-                  style={{flex:1, padding:'9px 11px', border:'1px solid var(--line)', borderRadius:4, fontSize:13.5}}
-                />
+
+                <div className="cc-box cc-score">
+                  <div className="cc-lbl">검토</div>
+                  <div className="score-in">
+                    <label className="fld fld-score"><span>점수</span>
+                      <input
+                        type="number" placeholder="0" min={0} max={row.criterion.max_score}
+                        value={row.response.review_score}
+                        onChange={e => saveReviewRow(idx, 'review_score', e.target.value)}
+                      />
+                    </label>
+                    <span className="score-max">/ {row.criterion.max_score}점</span>
+                  </div>
+                  <label className="fld"><span>검토의견</span>
+                    <input
+                      type="text" placeholder="검토의견을 입력하세요"
+                      value={row.response.review_comment}
+                      onChange={e => saveReviewRow(idx, 'review_comment', e.target.value)}
+                    />
+                  </label>
+                </div>
               </div>
             </div>
           ))}
-
-          <div style={{marginTop:8, borderTop:'2px solid var(--ink)', padding:'12px 4px'}}>
-            <div style={{display:'flex', justifyContent:'space-between', fontSize:13.5, color:'var(--muted)', marginBottom:4}}>
-              <span>기본점수</span>
-              <span>{baseTotal} / {baseMaxTotal}</span>
             </div>
-            {bonusRows.length > 0 && (
-              <div style={{display:'flex', justifyContent:'space-between', fontSize:13.5, color:'var(--ok)', marginBottom:4}}>
-                <span>가점</span>
-                <span>+{bonusTotal}</span>
+          </section>
+
+          <aside className="ws-side side-forms">
+            <div className="form-card score-card">
+              <div className="cc-lbl">최종점수</div>
+              <div className="score-big">{finalTotal}<small>점</small></div>
+              <div className="score-lines">
+                <div><span>기본점수</span><b>{baseTotal} / {baseMaxTotal}</b></div>
+                {bonusRows.length > 0 && <div className="ok"><span>가점</span><b>+{bonusTotal}</b></div>}
+                <div><span>점수 입력</span><b>{reviewRows.filter(r => r.response.review_score !== '' && r.response.review_score != null).length} / {reviewRows.length}개</b></div>
               </div>
-            )}
-            <div style={{display:'flex', justifyContent:'space-between', fontWeight:800, fontSize:16, marginTop:6}}>
-              <span>최종점수</span>
-              <span>{finalTotal}점</span>
+              <div className="pl-bar"><i style={{ width: (baseMaxTotal ? Math.min(100, Math.round(baseTotal / baseMaxTotal * 100)) : 0) + '%' }} /></div>
+              <button className="add-btn add-red btn-block" onClick={submitReview}>검토 결과 저장</button>
             </div>
-          </div>
-
-          <div style={{marginTop:18}}>
-            <button className="auth-submit" style={{width:'auto', padding:'11px 28px'}} onClick={submitReview}>검토 결과 저장</button>
-          </div>
+          </aside>
         </div>
 
         {/* 인쇄/PDF 저장 전용 리포트 — 화면에는 안 보이고 인쇄할 때만 나타나요 */}
@@ -356,7 +375,7 @@ function ResponseFileLink({ path, name, getSignedUrl }) {
   const [url, setUrl] = useState(null);
   useEffect(() => { getSignedUrl(path).then(setUrl); }, [path]);
   return url ? (
-    <a href={url} target="_blank" rel="noopener noreferrer" style={{color:'var(--safety)', fontSize:13, display:'inline-flex', alignItems:'center', gap:5}}><ClipIcon /> {name} — 열어서 보기 ↗</a>
+    <a href={url} target="_blank" rel="noopener noreferrer" className="file-line file-link"><span className="file-chip"><ClipIcon /> {name}</span><span className="drawer-link">열어서 보기 ↗</span></a>
   ) : (
     <div style={{fontSize:12.5, color:'var(--muted)'}}>파일 링크 불러오는 중...</div>
   );

@@ -199,77 +199,72 @@ export default function AnnouncementsPanel({ isAdmin, openAnnouncementId }) {
   // 글쓰기 / 수정 화면
   if (mode === 'write') {
     return (
-      <div className="panel">
-        <div className="panel-head"><h2>{editingId ? '공지사항 수정' : '공지사항 작성'}</h2></div>
-        <input
-          placeholder="제목"
-          value={newTitle}
-          onChange={e => setNewTitle(e.target.value)}
-          style={{width:'100%', marginBottom:10, padding:'11px 12px', border:'1px solid var(--line)', borderRadius:4, fontSize:14.5}}
-        />
-        <textarea
-          placeholder="내용을 입력하세요"
-          value={newContent}
-          onChange={e => setNewContent(e.target.value)}
-          rows={10}
-          style={{width:'100%', marginBottom:14, padding:'12px', border:'1px solid var(--line)', borderRadius:4, fontSize:14, fontFamily:'inherit', resize:'vertical', lineHeight:1.6}}
-        />
-
-        <label style={{display:'flex', alignItems:'center', gap:8, marginBottom:14, fontSize:13.5, cursor:'pointer'}}>
-          <input
-            type="checkbox"
-            checked={newPinned}
-            onChange={e => setNewPinned(e.target.checked)}
-          />
-          📌 상단 고정
-        </label>
-
-        <div style={{marginBottom:18, padding:'12px 14px', background:'#fbfaf6', border:'1px solid var(--line)', borderRadius:4}}>
-          <div style={{fontSize:12, fontWeight:700, color:'var(--muted)', marginBottom:8}}>첨부파일 (선택)</div>
-
-          {existingFile && !removeExistingFile && !newFile && (
-            <div style={{display:'flex', alignItems:'center', gap:10, marginBottom:8}}>
-              <span style={{fontSize:13, display:"flex", alignItems:"center", gap:5}}><ClipIcon /> {existingFile.file_name}</span>
-              <button className="icon-btn" onClick={() => setRemoveExistingFile(true)}>제거</button>
-            </div>
-          )}
-          {removeExistingFile && (
-            <div style={{fontSize:12.5, color:'var(--muted)', marginBottom:8}}>기존 파일이 제거될 예정이에요.</div>
-          )}
-          {newFile && (
-            <div style={{fontSize:13, marginBottom:8, display:"flex", alignItems:"center", gap:5}}><ClipIcon /> {newFile.name} <span style={{color:'var(--safety)'}}>(새 파일)</span></div>
-          )}
-
-          <label className="add-btn" style={{cursor:'pointer', fontSize:12}}>
-            {existingFile || newFile ? '파일 교체' : '+ 파일 첨부'}
+      <div className="doc-wrap">
+        <div className="ws-title">
+          <div>
+            <div className="ws-eyebrow">공지사항</div>
+            <h2>{editingId ? '공지사항 수정' : '새 공지 작성'}</h2>
+          </div>
+        </div>
+        <div className="form-card doc-form">
+          <label className="fld"><span>제목</span>
             <input
-              type="file"
-              style={{display:'none'}}
-              onChange={e => { if (e.target.files[0]) { setNewFile(e.target.files[0]); setRemoveExistingFile(false); } }}
+              placeholder="제목을 입력하세요"
+              value={newTitle}
+              onChange={e => setNewTitle(e.target.value)}
             />
           </label>
-        </div>
+          <label className="fld"><span>내용</span>
+            <textarea
+              placeholder="내용을 입력하세요"
+              value={newContent}
+              onChange={e => setNewContent(e.target.value)}
+              rows={12}
+            />
+          </label>
 
-        <div style={{display:'flex', justifyContent:'flex-end', gap:10}}>
-          <button
-            onClick={saveAnnouncement}
-            disabled={posting}
-            style={{
-              padding:'11px 26px', background:'var(--ink)', color:'#fff',
-              border:'2px solid var(--ink)', borderRadius:4, fontSize:14, fontWeight:700, cursor:'pointer',
-            }}
-          >
-            {posting ? '저장 중...' : (editingId ? '수정 완료' : '등록하기')}
-          </button>
-          <button
-            onClick={cancelWrite}
-            style={{
-              padding:'11px 26px', background:'#fff', color:'var(--ink)',
-              border:'2px solid var(--ink)', borderRadius:4, fontSize:14, fontWeight:700, cursor:'pointer',
-            }}
-          >
-            취소
-          </button>
+          <div className="doc-opts">
+            <label className="switch-row">
+              <input
+                type="checkbox"
+                checked={newPinned}
+                onChange={e => setNewPinned(e.target.checked)}
+              />
+              <span className="switch" aria-hidden="true"></span>
+              <span><b>상단 고정</b><small>목록 맨 위에 ‘공지’로 표시돼요</small></span>
+            </label>
+
+            <div className="attach-box">
+              <div className="attach-tit">첨부파일 <small>(선택)</small></div>
+              {existingFile && !removeExistingFile && !newFile && (
+                <div className="attach-line">
+                  <span className="file-chip"><ClipIcon /> {existingFile.file_name}</span>
+                  <button className="icon-btn text-btn" data-tone="danger" onClick={() => setRemoveExistingFile(true)}>제거</button>
+                </div>
+              )}
+              {removeExistingFile && (
+                <div className="attach-note">기존 파일이 제거될 예정이에요.</div>
+              )}
+              {newFile && (
+                <div className="attach-line"><span className="file-chip"><ClipIcon /> {newFile.name}</span><span className="attach-new">새 파일</span></div>
+              )}
+              <label className="add-btn file-dl" style={{cursor:'pointer'}}>
+                {existingFile || newFile ? '파일 교체' : '+ 파일 첨부'}
+                <input
+                  type="file"
+                  style={{display:'none'}}
+                  onChange={e => { if (e.target.files[0]) { setNewFile(e.target.files[0]); setRemoveExistingFile(false); } }}
+                />
+              </label>
+            </div>
+          </div>
+
+          <div className="doc-actions">
+            <button className="add-btn btn-ghost-dark" onClick={cancelWrite}>취소</button>
+            <button className="add-btn add-red" onClick={saveAnnouncement} disabled={posting}>
+              {posting ? '저장 중...' : (editingId ? '수정 완료' : '등록하기')}
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -278,36 +273,27 @@ export default function AnnouncementsPanel({ isAdmin, openAnnouncementId }) {
   // 상세보기 화면
   if (mode === 'detail' && selected) {
     return (
-      <>
-        <button
-          onClick={() => { setMode('list'); setSelected(null); }}
-          style={{
-            marginBottom:14, padding:'10px 18px', background:'var(--ink)', color:'#fff', border:'none',
-            borderRadius:6, fontSize:14, fontWeight:700, cursor:'pointer',
-          }}
-        >
+      <div className="doc-wrap">
+        <button className="back-link" onClick={() => { setMode('list'); setSelected(null); }}>
           ← 목록으로
         </button>
 
-        <div className="panel">
-          <div style={{borderBottom:'2px solid var(--ink)', paddingBottom:14, marginBottom:16}}>
-            <div style={{fontSize:19, fontWeight:800, marginBottom:8}}>
-              {selected.pinned && <span style={{color:'var(--safety)', marginRight:6}}>📌 고정</span>}
-              {selected.title}
-            </div>
-            <div style={{fontSize:12, color:'var(--muted)'}}>{new Date(selected.created_at).toLocaleDateString('ko-KR')}</div>
-          </div>
-          <div style={{fontSize:14.5, lineHeight:1.8, whiteSpace:'pre-wrap', minHeight:120}}>
+        <article className="form-card doc-view">
+          <header className="doc-head">
+            {selected.pinned && <span className="pin-chip">공지</span>}
+            <h1>{selected.title}</h1>
+            <div className="doc-date">{new Date(selected.created_at).toLocaleDateString('ko-KR')} 등록</div>
+          </header>
+          <div className="doc-body">
             {selected.content || <span style={{color:'var(--muted)'}}>내용이 없어요.</span>}
           </div>
 
           {selected.file_url && (
-            <div style={{marginTop:20, padding:'12px 14px', background:'#fbfaf6', border:'1px solid var(--line)', borderRadius:4}}>
-              <span style={{fontSize:13.5, display:"inline-flex", alignItems:"center", gap:5}}><ClipIcon /> {selected.file_name}</span>{' '}
+            <div className="doc-file">
+              <span className="file-type ft-file">FILE</span>
+              <span className="doc-file-name">{selected.file_name}</span>
               {signedUrl ? (
-                <button onClick={downloadFile} style={{color:'var(--safety)', fontSize:13.5, background:'none', border:'none', cursor:'pointer', padding:0, textDecoration:'underline'}}>
-                  다운로드 ↓
-                </button>
+                <button className="add-btn file-dl" onClick={downloadFile}>다운로드</button>
               ) : (
                 <span style={{fontSize:12.5, color:'var(--muted)'}}>링크 불러오는 중...</span>
               )}
@@ -315,39 +301,20 @@ export default function AnnouncementsPanel({ isAdmin, openAnnouncementId }) {
           )}
 
           {isAdmin && (
-            <div style={{marginTop:28, display:'flex', justifyContent:'flex-end', gap:10}}>
-              <button
-                onClick={() => togglePin(selected)}
-                style={{
-                  padding:'11px 22px', background: selected.pinned ? 'var(--safety)' : '#fff',
-                  color: selected.pinned ? '#fff' : 'var(--ink)',
-                  border:'2px solid ' + (selected.pinned ? 'var(--safety)' : 'var(--ink)'), borderRadius:6, fontSize:13.5, fontWeight:700, cursor:'pointer',
-                }}
-              >
-                {selected.pinned ? '📌 고정 해제' : '📌 상단 고정'}
+            <div className="doc-actions">
+              <button className={"add-btn " + (selected.pinned ? "add-red" : "btn-ghost-dark")} onClick={() => togglePin(selected)}>
+                {selected.pinned ? '고정 해제' : '상단 고정'}
               </button>
-              <button
-                onClick={() => startEdit(selected)}
-                style={{
-                  padding:'11px 22px', background:'#fff', color:'var(--ink)',
-                  border:'2px solid var(--ink)', borderRadius:6, fontSize:13.5, fontWeight:700, cursor:'pointer',
-                }}
-              >
+              <button className="add-btn btn-ghost-dark" onClick={() => startEdit(selected)}>
                 수정
               </button>
-              <button
-                onClick={() => deleteAnnouncement(selected.id)}
-                style={{
-                  padding:'11px 22px', background:'var(--warn)', color:'#fff',
-                  border:'none', borderRadius:6, fontSize:13.5, fontWeight:700, cursor:'pointer',
-                }}
-              >
+              <button className="add-btn btn-danger" onClick={() => deleteAnnouncement(selected.id)}>
                 삭제
               </button>
             </div>
           )}
-        </div>
-      </>
+        </article>
+      </div>
     );
   }
 

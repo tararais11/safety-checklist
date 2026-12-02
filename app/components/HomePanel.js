@@ -184,7 +184,7 @@ export default function HomePanel({ displayName, userEmail, isAdmin, goTo }) {
               <div className="item-body">
                 <div className="item-name">{ev.eval_templates?.title} — {ev.profiles?.company_name || ev.profiles?.email}</div>
                 <div style={{fontSize:13.5, fontWeight:700, color:'var(--ink)', marginTop:4}}>
-                  📅 {ev.period_start} ~ <span style={{color:'var(--safety)'}}>{ev.period_end}</span>
+                  <span className="period-txt">평가기간 {ev.period_start} ~ <b>{ev.period_end}</b></span>
                 </div>
                 <div className="item-meta" style={{marginTop:4}}>
                   <span className={"badge " + (ev.status === 'submitted' ? 'ok' : 'warn')}>{statusLabel[ev.status]}</span>

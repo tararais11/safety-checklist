@@ -168,7 +168,7 @@ export default function HomePanel({ displayName, userEmail, isAdmin, goTo }) {
             {isAdmin && <span className="icon-btn" style={{cursor:'pointer'}} onClick={() => goTo('evalReview')}>더보기 →</span>}
           </div>
 
-          {loadingEval && <div className="loading-box sm" role="status" aria-live="polite"><span className="loader" aria-hidden="true"></span><b>ë¶ë¬ì¤ë ì¤</b></div>}
+          {loadingEval && <div className="loading-box sm" role="status" aria-live="polite"><span className="loader" aria-hidden="true"></span><b>불러오는 중</b></div>}
 
           {!loadingEval && inProgress.length === 0 && (
             <div className="empty">진행 중인 평가가 없어요.</div>
@@ -205,7 +205,7 @@ export default function HomePanel({ displayName, userEmail, isAdmin, goTo }) {
             <div className="empty">가입 승인 요청은 관리자만 볼 수 있어요.</div>
           )}
 
-          {isAdmin && loadingUsers && <div className="loading-box sm" role="status" aria-live="polite"><span className="loader" aria-hidden="true"></span><b>ë¶ë¬ì¤ë ì¤</b></div>}
+          {isAdmin && loadingUsers && <div className="loading-box sm" role="status" aria-live="polite"><span className="loader" aria-hidden="true"></span><b>불러오는 중</b></div>}
 
           {isAdmin && !loadingUsers && pendingUsers.length === 0 && (
             <div className="empty">대기 중인 가입 신청이 없어요.</div>

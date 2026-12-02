@@ -143,7 +143,7 @@ export default function AdminEvalReviewPanel() {
     if (openEval?.id === evaluation.id) setOpenEval(null);
   };
 
-  if (loading) return <div className="loading-box" role="status" aria-live="polite"><span className="loader" aria-hidden="true"></span><b>ë¶ë¬ì¤ë ì¤</b><small>ì ìë§ ê¸°ë¤ë ¤ ì£¼ì¸ì</small><span className="sk-list" aria-hidden="true"><i></i><i></i><i></i></span></div>;
+  if (loading) return <div className="loading-box" role="status" aria-live="polite"><span className="loader" aria-hidden="true"></span><b>불러오는 중</b><small>잠시만 기다려 주세요</small><span className="sk-list" aria-hidden="true"><i></i><i></i><i></i></span></div>;
 
   if (openEval) {
     const scoreOf = r => (r.response.review_score === '' || r.response.review_score == null ? 0 : Number(r.response.review_score));

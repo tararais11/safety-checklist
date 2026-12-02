@@ -194,7 +194,7 @@ export default function AnnouncementsPanel({ isAdmin, openAnnouncementId }) {
     setSelected(null);
   };
 
-  if (loading) return <div className="loading-box" role="status" aria-live="polite"><span className="loader" aria-hidden="true"></span><b>ë¶ë¬ì¤ë ì¤</b><small>ì ìë§ ê¸°ë¤ë ¤ ì£¼ì¸ì</small><span className="sk-list" aria-hidden="true"><i></i><i></i><i></i></span></div>;
+  if (loading) return <div className="loading-box" role="status" aria-live="polite"><span className="loader" aria-hidden="true"></span><b>불러오는 중</b><small>잠시만 기다려 주세요</small><span className="sk-list" aria-hidden="true"><i></i><i></i><i></i></span></div>;
 
   // 글쓰기 / 수정 화면
   if (mode === 'write') {

@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import ActionIcon from './ActionIcons';
 import { createClient } from '../../lib/supabase/client';
 import ClipIcon from './ClipIcon';
-import { nfc } from '../../lib/fileName';
+import { nfc, fileUrl } from '../../lib/fileName';
 
 const statusLabel = { pending: '대기중', submitted: '제출완료', reviewed: '검토완료' };
 
@@ -376,7 +376,7 @@ function ResponseFileLink({ path, name, getSignedUrl }) {
   const [url, setUrl] = useState(null);
   useEffect(() => { getSignedUrl(path).then(setUrl); }, [path]);
   return url ? (
-    <a href={url} target="_blank" rel="noopener noreferrer" className="file-line file-link"><span className="file-chip"><ClipIcon /> {nfc(name)}</span><span className="drawer-link">열어서 보기 ↗</span></a>
+    <a href={fileUrl('vendor-evidence', path, name)} target="_blank" rel="noopener noreferrer" className="file-line file-link"><span className="file-chip"><ClipIcon /> {nfc(name)}</span><span className="drawer-link">열어서 보기 ↗</span></a>
   ) : (
     <div style={{fontSize:12.5, color:'var(--muted)'}}>파일 링크 불러오는 중...</div>
   );

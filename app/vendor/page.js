@@ -17,7 +17,7 @@ import FaqPanel from '../components/FaqPanel';
 import ActionIcon from '../components/ActionIcons';
 import NetArt from '../components/NetArt';
 import { LINE_ICONS } from '../components/LineIcons';
-import { nfc } from '../../lib/fileName';
+import { nfc, fileUrl } from '../../lib/fileName';
 
 const statusLabel = { pending: '작성중', submitted: '제출완료', reviewed: '검토완료' };
 
@@ -680,7 +680,7 @@ function EvalRow({ row, no, readOnly, uploading, onUpload, onRemove, onSaveComme
                 <div key={f.id} className="file-line">
                   <span className="file-chip"><ClipIcon /> {nfc(f.file_name)}</span>
                   <span className="file-line-act">
-                    {urls[f.file_url] && <a href={urls[f.file_url]} target="_blank" rel="noopener noreferrer" className="drawer-link">보기 ↗</a>}
+                    {urls[f.file_url] && <a href={fileUrl('vendor-evidence', f.file_url, f.file_name)} target="_blank" rel="noopener noreferrer" className="drawer-link">보기 ↗</a>}
                     {!readOnly && (
                       <button className="icon-btn" title="삭제" data-tone="danger" onClick={() => onRemove(f)}><ActionIcon name="del" size={16} /></button>
                     )}

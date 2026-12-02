@@ -18,7 +18,7 @@ import SiteFooter from './components/SiteFooter';
 import SiteHeader, { TodayBadge } from './components/SiteHeader';
 import PageHead from './components/PageHead';
 import FaqPanel from './components/FaqPanel';
-import { nfc } from '../lib/fileName';
+import { nfc, fileUrl } from '../lib/fileName';
 
 const VIEW_TITLES = {
   home: '홈',
@@ -814,7 +814,7 @@ function DashboardInner() {
                                   style={{height:520}}
                                 />
                               )}
-                              <a href={signedUrls[evidence.path]} target="_blank" rel="noopener noreferrer" className="drawer-link">
+                              <a href={fileUrl('evidence', evidence.path, evidence.name)} target="_blank" rel="noopener noreferrer" className="drawer-link">
                                 {isImageFile(evidence.name) || isPdfFile(evidence.name) ? '새 탭에서 크게 보기 ↗' : '파일 열어서 보기 ↗'}
                               </a>
                             </>
@@ -961,7 +961,7 @@ function DashboardInner() {
                             <div key={ck} className="file-line">
                               <span><ClipIcon /> {f.name} <span style={{color:'var(--muted)'}}>({ck})</span></span>
                               {signedUrls[f.path] ? (
-                                <a href={signedUrls[f.path]} target="_blank" rel="noopener noreferrer" className="add-btn file-dl">
+                                <a href={fileUrl('evidence', f.path, f.name)} target="_blank" rel="noopener noreferrer" className="add-btn file-dl">
                                   보기 ↗
                                 </a>
                               ) : (

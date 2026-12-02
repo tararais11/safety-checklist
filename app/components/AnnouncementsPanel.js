@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { createClient } from '../../lib/supabase/client';
 import ClipIcon from './ClipIcon';
+import { nfc } from '../../lib/fileName';
 
 export default function AnnouncementsPanel({ isAdmin, openAnnouncementId }) {
   const supabase = createClient();
@@ -65,7 +66,7 @@ export default function AnnouncementsPanel({ isAdmin, openAnnouncementId }) {
       const blobUrl = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = blobUrl;
-      a.download = selected.file_name;
+      a.download = nfc(selected.file_name);
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -98,7 +99,7 @@ export default function AnnouncementsPanel({ isAdmin, openAnnouncementId }) {
         await supabase.storage.from('announcement-files').remove([existingFile.file_url]);
       }
       file_url = path;
-      file_name = newFile.name;
+      file_name = nfc(newFile.name);
     } else if (editingId && removeExistingFile && existingFile?.file_url) {
       await supabase.storage.from('announcement-files').remove([existingFile.file_url]);
     }
@@ -238,7 +239,7 @@ export default function AnnouncementsPanel({ isAdmin, openAnnouncementId }) {
               <div className="attach-tit">첨부파일 <small>(선택)</small></div>
               {existingFile && !removeExistingFile && !newFile && (
                 <div className="attach-line">
-                  <span className="file-chip"><ClipIcon /> {existingFile.file_name}</span>
+                  <span className="file-chip"><ClipIcon /> {nfc(existingFile.file_name)}</span>
                   <button className="icon-btn text-btn" data-tone="danger" onClick={() => setRemoveExistingFile(true)}>제거</button>
                 </div>
               )}
@@ -246,7 +247,7 @@ export default function AnnouncementsPanel({ isAdmin, openAnnouncementId }) {
                 <div className="attach-note">기존 파일이 제거될 예정이에요.</div>
               )}
               {newFile && (
-                <div className="attach-line"><span className="file-chip"><ClipIcon /> {newFile.name}</span><span className="attach-new">새 파일</span></div>
+                <div className="attach-line"><span className="file-chip"><ClipIcon /> {nfc(newFile.name)}</span><span className="attach-new">새 파일</span></div>
               )}
               <label className="add-btn file-dl" style={{cursor:'pointer'}}>
                 {existingFile || newFile ? '파일 교체' : '+ 파일 첨부'}
@@ -291,7 +292,7 @@ export default function AnnouncementsPanel({ isAdmin, openAnnouncementId }) {
           {selected.file_url && (
             <div className="doc-file">
               <span className="file-type ft-file">FILE</span>
-              <span className="doc-file-name">{selected.file_name}</span>
+              <span className="doc-file-name">{nfc(selected.file_name)}</span>
               {signedUrl ? (
                 <button className="add-btn file-dl" onClick={downloadFile}>다운로드</button>
               ) : (

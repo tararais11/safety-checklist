@@ -18,6 +18,7 @@ import SiteFooter from './components/SiteFooter';
 import SiteHeader, { TodayBadge } from './components/SiteHeader';
 import PageHead from './components/PageHead';
 import FaqPanel from './components/FaqPanel';
+import { nfc } from '../lib/fileName';
 
 const VIEW_TITLES = {
   home: '홈',
@@ -249,7 +250,7 @@ function DashboardInner() {
       map[r.item_id].add(r.cycle_key);
       if (r.file_url) {
         if (!fmap[r.item_id]) fmap[r.item_id] = {};
-        fmap[r.item_id][r.cycle_key] = { path: r.file_url, name: r.file_name };
+        fmap[r.item_id][r.cycle_key] = { path: r.file_url, name: nfc(r.file_name) };
       }
     });
 
@@ -311,7 +312,7 @@ function DashboardInner() {
     setSignedUrls(prev => ({ ...prev, [path]: localPreviewUrl }));
     setFileMap(prev => ({
       ...prev,
-      [item.id]: { ...(prev[item.id] || {}), [cycleKey]: { path, name: file.name } },
+      [item.id]: { ...(prev[item.id] || {}), [cycleKey]: { path, name: nfc(file.name) } },
     }));
 
     const rollback = (msg) => {
@@ -330,7 +331,7 @@ function DashboardInner() {
     const isDone = doneMap[item.id]?.has(cycleKey);
     if (isDone) {
       const { error: updErr, data: updData } = await supabase.from('checklist_log')
-        .update({ file_url: path, file_name: file.name })
+        .update({ file_url: path, file_name: nfc(file.name) })
         .eq('item_id', item.id).eq('cycle_key', cycleKey)
         .select();
       if (updErr) { rollback('파일 정보 저장 실패: ' + updErr.message); return; }
@@ -340,7 +341,7 @@ function DashboardInner() {
       }
     } else {
       const { error: insErr } = await supabase.from('checklist_log')
-        .insert({ item_id: item.id, cycle_key: cycleKey, user_id: user.id, file_url: path, file_name: file.name });
+        .insert({ item_id: item.id, cycle_key: cycleKey, user_id: user.id, file_url: path, file_name: nfc(file.name) });
       if (insErr) { rollback('파일 정보 저장 실패: ' + insErr.message); return; }
       setDoneMap(prev => {
         const next = { ...prev };
@@ -393,7 +394,7 @@ function DashboardInner() {
     const maxOrder = templates.length > 0 ? Math.max(...templates.map(t => t.sort_order ?? 0)) + 1 : 0;
     const { data, error: insErr } = await supabase
       .from('templates')
-      .insert({ user_id: user.id, name: file.name, file_url: path, file_name: file.name, sort_order: maxOrder, category: templateCategory })
+      .insert({ user_id: user.id, name: nfc(file.name), file_url: path, file_name: nfc(file.name), sort_order: maxOrder, category: templateCategory })
       .select();
     if (insErr) { setError('양식 정보 저장 실패: ' + insErr.message); setTemplateUploading(false); return; }
 
@@ -402,7 +403,7 @@ function DashboardInner() {
   };
 
   const deleteTemplate = async (tpl) => {
-    if (!confirm(`"${tpl.file_name}" 양식을 삭제할까요?`)) return;
+    if (!confirm(`"${nfc(tpl.file_name)}" 양식을 삭제할까요?`)) return;
     await supabase.storage.from('templates').remove([tpl.file_url]);
     await supabase.from('templates').delete().eq('id', tpl.id);
     setTemplates(prev => prev.filter(t => t.id !== tpl.id));
@@ -449,7 +450,7 @@ function DashboardInner() {
       const blobUrl = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = blobUrl;
-      a.download = tpl.file_name;
+      a.download = nfc(tpl.file_name);
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -1050,7 +1051,7 @@ function DashboardInner() {
               return (
               <div className="file-card" key={tpl.id}>
                 <div className={"file-type ft-" + ext}>{ext ? ext.toUpperCase() : 'FILE'}</div>
-                <div className="file-name" title={tpl.file_name}>{tpl.file_name}</div>
+                <div className="file-name" title={nfc(tpl.file_name)}>{nfc(tpl.file_name)}</div>
                 <div className="file-date">{new Date(tpl.created_at).toLocaleDateString('ko-KR')} 업로드</div>
                 <div className="file-foot">
                   <button className="add-btn file-dl" onClick={() => downloadTemplate(tpl)} title="다운로드">다운로드</button>

@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { createClient } from '../../lib/supabase/client';
 import ClipIcon from './ClipIcon';
 import ActionIcon from './ActionIcons';
+import { nfc } from '../../lib/fileName';
 
 export default function TemplatesLibrary({ note }) {
   const supabase = createClient();
@@ -42,7 +43,7 @@ export default function TemplatesLibrary({ note }) {
       const blobUrl = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = blobUrl;
-      a.download = tpl.file_name;
+      a.download = nfc(tpl.file_name);
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -94,7 +95,7 @@ export default function TemplatesLibrary({ note }) {
               return (
                 <div className="file-card" key={tpl.id}>
                   <div className={"file-type ft-" + ext}>{ext ? ext.toUpperCase() : 'FILE'}</div>
-                  <div className="file-name" title={tpl.file_name}>{tpl.file_name}</div>
+                  <div className="file-name" title={nfc(tpl.file_name)}>{nfc(tpl.file_name)}</div>
                   <div className="file-date">{new Date(tpl.created_at).toLocaleDateString('ko-KR')} 업로드</div>
                   <div className="file-foot">
                     <button className="add-btn file-dl" onClick={() => downloadTemplate(tpl)}>

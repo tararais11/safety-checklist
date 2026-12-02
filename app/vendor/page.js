@@ -17,6 +17,7 @@ import FaqPanel from '../components/FaqPanel';
 import ActionIcon from '../components/ActionIcons';
 import NetArt from '../components/NetArt';
 import { LINE_ICONS } from '../components/LineIcons';
+import { nfc } from '../../lib/fileName';
 
 const statusLabel = { pending: '작성중', submitted: '제출완료', reviewed: '검토완료' };
 
@@ -137,7 +138,7 @@ export default function VendorPage() {
         evaluation_id: openEval.id,
         criterion_id: criterion.id,
         file_url: path,
-        file_name: file.name,
+        file_name: nfc(file.name),
       })
       .select();
 
@@ -148,7 +149,7 @@ export default function VendorPage() {
   };
 
   const removeEvidenceFile = async (criterion, file) => {
-    if (!confirm(`"${file.file_name}" 파일을 삭제할까요?`)) return;
+    if (!confirm(`"${nfc(file.file_name)}" 파일을 삭제할까요?`)) return;
     await supabase.storage.from('vendor-evidence').remove([file.file_url]);
     await supabase.from('eval_evidence_files').delete().eq('id', file.id);
     setRows(prev => prev.map(r => r.criterion.id === criterion.id ? { ...r, files: (r.files || []).filter(f => f.id !== file.id) } : r));
@@ -677,7 +678,7 @@ function EvalRow({ row, no, readOnly, uploading, onUpload, onRemove, onSaveComme
             <div className="cc-files">
               {files.map(f => (
                 <div key={f.id} className="file-line">
-                  <span className="file-chip"><ClipIcon /> {f.file_name}</span>
+                  <span className="file-chip"><ClipIcon /> {nfc(f.file_name)}</span>
                   <span className="file-line-act">
                     {urls[f.file_url] && <a href={urls[f.file_url]} target="_blank" rel="noopener noreferrer" className="drawer-link">보기 ↗</a>}
                     {!readOnly && (

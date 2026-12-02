@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import ActionIcon from './ActionIcons';
 import { createClient } from '../../lib/supabase/client';
+import { nfc } from '../../lib/fileName';
 
 export default function AdminEvaluationsPanel() {
   const supabase = createClient();
@@ -331,7 +332,7 @@ function ResponseFileLink({ path, name, getSignedUrl }) {
   const [url, setUrl] = useState(null);
   useEffect(() => { getSignedUrl(path).then(setUrl); }, [path]);
   return url ? (
-    <a href={url} target="_blank" rel="noopener noreferrer" style={{color:'var(--safety)', fontSize:13}}>📎 {name} — 열어서 보기 ↗</a>
+    <a href={url} target="_blank" rel="noopener noreferrer" style={{color:'var(--safety)', fontSize:13}}>📎 {nfc(name)} — 열어서 보기 ↗</a>
   ) : (
     <div style={{fontSize:12.5, color:'var(--muted)'}}>파일 링크 불러오는 중...</div>
   );

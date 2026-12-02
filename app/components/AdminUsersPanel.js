@@ -125,11 +125,11 @@ export default function AdminUsersPanel() {
           <div className="cycle-label">{pending.length}명</div>
         </div>
         {pending.length === 0 && <div className="empty">대기 중인 가입 신청이 없어요.</div>}
-        {pending.map(p => {
+        {pending.map((p, idx) => {
           const chosenRole = roleChoices[p.id] || (p.company_name ? 'vendor' : 'user');
           return (
             <div className="item" key={p.id}>
-              <span className="avatar pending" aria-hidden="true">{(p.full_name || p.email || "?").trim().charAt(0).toUpperCase()}</span>
+              <span className="user-no" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
               <div className="item-body">
                 <div className="item-name">{p.full_name || p.email}</div>
                 <div className="item-meta">
@@ -160,21 +160,23 @@ export default function AdminUsersPanel() {
           <h2>승인된 사용자</h2>
           <div className="cycle-label">{approved.length}명</div>
         </div>
-        {approved.map(p => (
+        {approved.map((p, idx) => (
           <div className="item" key={p.id} style={{flexDirection: editingId === p.id ? 'column' : 'row', alignItems: editingId === p.id ? 'stretch' : 'center'}}>
             {editingId === p.id ? (
-              <div style={{width:'100%'}}>
-                <div style={{display:'flex', gap:10, marginBottom:8, flexWrap:'wrap'}}>
+              <div className="edit-box">
+                <div className="edit-box-tit">{p.email} 정보 수정</div>
+                <div className="edit-fields">
+                  <label className="fld"><span>이름</span>
                   <input
                     placeholder="이름"
                     value={editDraft.full_name}
                     onChange={e => setEditDraft(prev => ({ ...prev, full_name: e.target.value }))}
-                    style={{flex:1, minWidth:140, padding:'8px 10px', border:'1px solid var(--line)', borderRadius:4, fontSize:13}}
                   />
+                  </label>
+                  <label className="fld"><span>직책</span>
                   <select
                     value={editDraft.position}
                     onChange={e => setEditDraft(prev => ({ ...prev, position: e.target.value }))}
-                    style={{flex:1, minWidth:160, padding:'8px 10px', border:'1px solid var(--line)', borderRadius:4, fontSize:13}}
                   >
                     <option value="">직책 선택 안 함</option>
                     <option value="현장소장">현장소장</option>
@@ -183,21 +185,23 @@ export default function AdminUsersPanel() {
                     <option value="관리감독자">관리감독자</option>
                     <option value="안전보건관리담당자">안전보건관리담당자</option>
                   </select>
+                  </label>
+                  <label className="fld"><span>회사명</span>
                   <input
                     placeholder="회사명 (협력업체인 경우)"
                     value={editDraft.company_name}
                     onChange={e => setEditDraft(prev => ({ ...prev, company_name: e.target.value }))}
-                    style={{flex:1, minWidth:180, padding:'8px 10px', border:'1px solid var(--line)', borderRadius:4, fontSize:13}}
                   />
+                  </label>
                 </div>
-                <div style={{display:'flex', gap:8}}>
-                  <button className="add-btn" style={{fontSize:12, padding:'6px 12px'}} onClick={() => saveEdit(p.id)}>저장</button>
-                  <button className="icon-btn" onClick={cancelEdit}>취소</button>
+                <div className="btn-pair">
+                  <button className="pair-btn soft" onClick={cancelEdit}>취소</button>
+                  <button className="pair-btn solid" onClick={() => saveEdit(p.id)}>저장</button>
                 </div>
               </div>
             ) : (
               <>
-                <span className="avatar" aria-hidden="true">{(p.full_name || p.email || "?").trim().charAt(0).toUpperCase()}</span>
+                <span className="user-no" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
                 <div className="item-body">
                   <div className="item-name">
                     {p.full_name || p.email} {p.role === 'admin' && <span className="badge ok">관리자</span>} {p.role === 'vendor' && <span className="badge warn">협력업체</span>}

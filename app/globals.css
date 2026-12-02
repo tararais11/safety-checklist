@@ -991,3 +991,10 @@ a.file-link:hover .file-chip{background:#e9ecef;}
 .auth-field input,.auth-field select{border-radius:10px;}
 .auth-submit{border-radius:10px;}
 .auth-msg{border-radius:10px;}
+
+/* 로그인 화면: 회원가입으로 바꿔 상자가 길어져도 왼쪽 문구는 제자리에 */
+@media (min-width:961px){
+  .hero-split{align-items:start;}
+  .hero-login .hero-inner{padding-top:62px;}
+  .hero-login .hero-photo img{bottom:auto;height:max(100%,1000px);object-position:center 30%;}
+}

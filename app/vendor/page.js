@@ -658,7 +658,7 @@ function EvalRow({ row, readOnly, uploading, onUpload, onRemove, onSaveComment, 
           <div style={{fontSize:12.5, color:'var(--muted)'}}>증빙자료 없음</div>
         )}
         {!readOnly && (
-          <label className="add-btn" style={{cursor:'pointer', display:'inline-block', fontSize:12, marginTop:8}}>
+          <label className="add-btn" style={{cursor:'pointer', fontSize:12, marginTop:8}}>
             {uploading ? '업로드 중...' : '+ 증빙자료 첨부'}
             <input type="file" accept="application/pdf,image/*" style={{display:'none'}}
               onChange={e => { if (e.target.files[0]) { onUpload(e.target.files[0]); e.target.value = ''; } }} />

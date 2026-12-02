@@ -369,6 +369,7 @@ a.link-box:hover .quick-go{color:var(--red);}
 .item:hover{background:#fafbfc;}
 .item-name{font-size:16px;font-weight:600;}
 .item-name.with-ico{display:flex;align-items:center;gap:12px;}
+.item-name.with-ico + .item-meta{padding-left:46px;margin-top:2px;}
 .row-ico{display:inline-grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:8px;background:var(--safety-dim);color:var(--red);}
 .item-meta{margin-top:4px;font-size:13.5px;}
 .check{width:22px;height:22px;flex-basis:22px;border:1.5px solid #c5c8ce;border-radius:6px;}

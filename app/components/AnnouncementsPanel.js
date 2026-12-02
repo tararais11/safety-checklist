@@ -240,7 +240,7 @@ export default function AnnouncementsPanel({ isAdmin, openAnnouncementId }) {
             <div style={{fontSize:13, marginBottom:8, display:"flex", alignItems:"center", gap:5}}><ClipIcon /> {newFile.name} <span style={{color:'var(--safety)'}}>(새 파일)</span></div>
           )}
 
-          <label className="add-btn" style={{cursor:'pointer', display:'inline-block', fontSize:12}}>
+          <label className="add-btn" style={{cursor:'pointer', fontSize:12}}>
             {existingFile || newFile ? '파일 교체' : '+ 파일 첨부'}
             <input
               type="file"

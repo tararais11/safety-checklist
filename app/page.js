@@ -787,7 +787,7 @@ function DashboardInner() {
                             <span style={{color:'var(--muted)'}}>미리보기 불러오는 중...</span>
                           )}
                           <div style={{marginTop:10, display:'flex', gap:10}}>
-                            <label className="add-btn" style={{cursor:'pointer', display:'inline-block', fontSize:12}}>
+                            <label className="add-btn" style={{cursor:'pointer', fontSize:12}}>
                               {uploading === item.id ? '업로드 중...' : '파일 교체'}
                               <input type="file" accept="application/pdf,image/*" style={{display:'none'}}
                                 onChange={e => e.target.files[0] && uploadEvidence(item, e.target.files[0])} />
@@ -800,7 +800,7 @@ function DashboardInner() {
                           <div style={{marginBottom:8, color:'var(--muted)'}}>
                             이번 주기({cycleLabel(item.period)}) 완료 증빙자료가 아직 없어요.
                           </div>
-                          <label className="add-btn" style={{cursor:'pointer', display:'inline-block', fontSize:12}}>
+                          <label className="add-btn" style={{cursor:'pointer', fontSize:12}}>
                             {uploading === item.id ? '업로드 중...' : 'PDF·사진 첨부하기'}
                             <input type="file" accept="application/pdf,image/*" style={{display:'none'}}
                               onChange={e => e.target.files[0] && uploadEvidence(item, e.target.files[0])} />
@@ -960,7 +960,7 @@ function DashboardInner() {
               )}
             </div>
 
-            <label className="add-btn" style={{cursor:'pointer', display:'inline-block'}}>
+            <label className="add-btn" style={{cursor:'pointer'}}>
               {templateUploading ? '업로드 중...' : `+ "${templateCategory}"에 양식 올리기`}
               <input type="file" style={{display:'none'}}
                 onChange={e => e.target.files[0] && uploadTemplate(e.target.files[0])} />

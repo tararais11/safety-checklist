@@ -187,7 +187,7 @@ export default function AdminEvaluationsPage() {
     alert('검토 결과가 저장되었어요.');
   };
 
-  if (loading) return <AdminShell active="evaluations"><div className="empty">불러오는 중...</div></AdminShell>;
+  if (loading) return <AdminShell active="evaluations"><div className="loading-box" role="status" aria-live="polite"><span className="loader" aria-hidden="true"></span><b>ë¶ë¬ì¤ë ì¤</b><small>ì ìë§ ê¸°ë¤ë ¤ ì£¼ì¸ì</small><span className="sk-list" aria-hidden="true"><i></i><i></i><i></i></span></div></AdminShell>;
   if (!isAdmin) return <AdminShell active="evaluations"><div className="disclaimer">관리자만 접근할 수 있는 페이지예요.</div></AdminShell>;
 
   const statusLabel = { pending: '대기중', submitted: '제출완료', reviewed: '검토완료' };

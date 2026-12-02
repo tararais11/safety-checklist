@@ -84,7 +84,7 @@ export default function AdminPage() {
     }
   };
 
-  if (loading) return <AdminShell active="users"><div className="empty">불러오는 중...</div></AdminShell>;
+  if (loading) return <AdminShell active="users"><div className="loading-box" role="status" aria-live="polite"><span className="loader" aria-hidden="true"></span><b>ë¶ë¬ì¤ë ì¤</b><small>ì ìë§ ê¸°ë¤ë ¤ ì£¼ì¸ì</small><span className="sk-list" aria-hidden="true"><i></i><i></i><i></i></span></div></AdminShell>;
 
   if (!isAdmin) {
     return (

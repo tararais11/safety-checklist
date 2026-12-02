@@ -52,7 +52,7 @@ export default function TemplatesLibrary({ note }) {
     }
   };
 
-  if (loading) return <div className="empty">불러오는 중...</div>;
+  if (loading) return <div className="loading-box" role="status" aria-live="polite"><span className="loader" aria-hidden="true"></span><b>ë¶ë¬ì¤ë ì¤</b><small>ì ìë§ ê¸°ë¤ë ¤ ì£¼ì¸ì</small><span className="sk-list" aria-hidden="true"><i></i><i></i><i></i></span></div>;
 
   const defaultCategories = ['일반', '현장서류', '중대재해처벌법'];
   const usedCategories = [...new Set(templates.map(t => t.category || '일반'))];

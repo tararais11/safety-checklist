@@ -172,7 +172,7 @@ export default function AdminEvaluationsPanel() {
     alert('검토 결과가 저장되었어요.');
   };
 
-  if (loading) return <div className="empty">불러오는 중...</div>;
+  if (loading) return <div className="loading-box" role="status" aria-live="polite"><span className="loader" aria-hidden="true"></span><b>ë¶ë¬ì¤ë ì¤</b><small>ì ìë§ ê¸°ë¤ë ¤ ì£¼ì¸ì</small><span className="sk-list" aria-hidden="true"><i></i><i></i><i></i></span></div>;
 
   const statusLabel = { pending: '대기중', submitted: '제출완료', reviewed: '검토완료' };
 

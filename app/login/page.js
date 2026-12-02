@@ -50,7 +50,13 @@ export default function LoginPage() {
   const supabase = createClient();
 
   const clearErr = (key) => setFieldErr(prev => (prev[key] ? { ...prev, [key]: null } : prev));
-  const switchMode = (m) => { setMode(m); setMsg(null); setFieldErr({}); };
+  // 로그인 ↔ 회원가입을 바꾸면 입력했던 내용을 비움 (다른 탭으로 그대로 넘어가지 않게)
+  const switchMode = (m) => {
+    if (m !== mode) {
+      setEmail(''); setPassword(''); setFullName(''); setPosition(''); setCompanyName('');
+    }
+    setMode(m); setMsg(null); setFieldErr({});
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();

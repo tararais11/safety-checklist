@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import ActionIcon from './ActionIcons';
 import { createClient } from '../../lib/supabase/client';
 
 export default function AdminEvalCreatePanel() {
@@ -336,7 +337,7 @@ export default function AdminEvalCreatePanel() {
                         </div>
                         <div className="item-actions">
                           <button className="icon-btn" onClick={() => startEditCriterion(c)}>수정</button>
-                          <button className="icon-btn" onClick={() => removeCriterion(t.id, c.id, c.content)}>✕</button>
+                          <button className="icon-btn" onClick={() => removeCriterion(t.id, c.id, c.content)} title="삭제" data-tone="danger"><ActionIcon name="del" size={16} /></button>
                         </div>
                       </>
                     )}

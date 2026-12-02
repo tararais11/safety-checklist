@@ -3,6 +3,7 @@
 export const dynamic = 'force-dynamic';
 
 import { useState, useEffect, useCallback } from 'react';
+import ActionIcon from '../../components/ActionIcons';
 import { useRouter } from 'next/navigation';
 import { createClient } from '../../../lib/supabase/client';
 import AdminShell from '../../components/AdminShell';
@@ -262,7 +263,7 @@ export default function AdminEvaluationsPage() {
                   <div className="item-meta">{c.criteria_text}</div>
                 </div>
                 <div className="item-actions">
-                  <button className="icon-btn" onClick={() => removeCriterion(t.id, c.id)}>✕</button>
+                  <button className="icon-btn" onClick={() => removeCriterion(t.id, c.id)} title="삭제" data-tone="danger"><ActionIcon name="del" size={16} /></button>
                 </div>
               </div>
             ))}

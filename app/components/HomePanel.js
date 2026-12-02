@@ -154,7 +154,7 @@ export default function HomePanel({ displayName, userEmail, isAdmin, goTo }) {
           {announcements.map(a => (
             <div className="item" key={a.id} style={{cursor:'pointer'}} onClick={() => goTo('announcements', a.id)}>
               <div className="item-body">
-                <div className="item-name">{a.pinned && '📌 '}{a.title}</div>
+                <div className="item-name">{a.pinned && <span className="pin-chip">공지</span>}{a.title}</div>
                 <div className="item-meta">{new Date(a.created_at).toLocaleDateString('ko-KR')}</div>
               </div>
             </div>

@@ -365,62 +365,52 @@ export default function AnnouncementsPanel({ isAdmin, openAnnouncementId }) {
         </div>
       )}
 
-      <div className="panel">
+      <div className="panel board-panel">
+        <div className="board-head" aria-hidden="true">
+          <span className="b-no">번호</span><span className="b-title">제목</span><span className="b-date">등록일</span>
+        </div>
         {announcements.length === 0 && <div className="empty">등록된 공지사항이 없어요.</div>}
 
         {pinnedItems.map(a => (
           <div
-            className="item"
+            className="item board-row pinned"
             key={a.id}
-            style={{cursor:'pointer', background:'#fdecc8'}}
+            style={{cursor:'pointer'}}
             onClick={() => { setSelected(a); setMode('detail'); }}
           >
-            <div style={{
-              width:32, flexShrink:0, textAlign:'center', fontSize:15,
-              alignSelf:'center',
-            }}>
-              📌
+            <div className="b-no"><span className="pin-chip">공지</span></div>
+            <div className="item-body b-title">
+              <div className="item-name">{a.title} {a.file_url && <span className="b-clip"><ClipIcon size={12} /></span>}</div>
             </div>
-            <div className="item-body">
-              <div className="item-name">{a.title} {a.file_url && <span style={{fontSize:12}}><ClipIcon size={12} /></span>}</div>
-              <div className="item-meta">{new Date(a.created_at).toLocaleDateString('ko-KR')}</div>
-            </div>
+            <div className="item-meta b-date">{new Date(a.created_at).toLocaleDateString('ko-KR')}</div>
           </div>
         ))}
 
         {pageItems.map((a, idx) => (
           <div
-            className="item"
+            className="item board-row"
             key={a.id}
             style={{cursor:'pointer'}}
             onClick={() => { setSelected(a); setMode('detail'); }}
           >
-            <div style={{
-              width:32, flexShrink:0, textAlign:'center', color:'var(--muted)', fontSize:13, fontWeight:700,
-              alignSelf:'center',
-            }}>
+            <div className="b-no">
               {regularItems.length - ((page - 1) * PAGE_SIZE + idx)}
             </div>
-            <div className="item-body">
-              <div className="item-name">{a.title} {a.file_url && <span style={{fontSize:12}}><ClipIcon size={12} /></span>}</div>
-              <div className="item-meta">{new Date(a.created_at).toLocaleDateString('ko-KR')}</div>
+            <div className="item-body b-title">
+              <div className="item-name">{a.title} {a.file_url && <span className="b-clip"><ClipIcon size={12} /></span>}</div>
             </div>
+            <div className="item-meta b-date">{new Date(a.created_at).toLocaleDateString('ko-KR')}</div>
           </div>
         ))}
       </div>
 
       {totalPages > 1 && (
-        <div style={{display:'flex', justifyContent:'center', gap:6, marginTop:16}}>
+        <div className="pager">
           {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
             <button
               key={p}
+              className={p === page ? 'on' : undefined}
               onClick={() => setPage(p)}
-              style={{
-                width:32, height:32, borderRadius:6, border:'1px solid var(--line)',
-                background: p === page ? 'var(--ink)' : '#fff',
-                color: p === page ? '#fff' : 'var(--ink)',
-                fontWeight:700, fontSize:13, cursor:'pointer',
-              }}
             >
               {p}
             </button>

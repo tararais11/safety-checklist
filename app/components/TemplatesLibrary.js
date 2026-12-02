@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { createClient } from '../../lib/supabase/client';
 import ClipIcon from './ClipIcon';
+import ActionIcon from './ActionIcons';
 
 export default function TemplatesLibrary({ note }) {
   const supabase = createClient();
@@ -79,7 +80,7 @@ export default function TemplatesLibrary({ note }) {
         {filteredTemplates.map(tpl => (
           <div className="item" key={tpl.id}>
             <div className="item-body">
-              <div className="item-name">📄 {tpl.file_name}</div>
+              <div className="item-name with-ico"><span className="row-ico"><ActionIcon name="doc" /></span>{tpl.file_name}</div>
               <div className="item-meta">{new Date(tpl.created_at).toLocaleDateString('ko-KR')} 업로드</div>
             </div>
             <div className="item-actions">

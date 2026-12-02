@@ -10,6 +10,7 @@ import AdminEvalCreatePanel from './components/AdminEvalCreatePanel';
 import AdminEvalReviewPanel from './components/AdminEvalReviewPanel';
 import HomePanel from './components/HomePanel';
 import AnnouncementsPanel from './components/AnnouncementsPanel';
+import ActionIcon from './components/ActionIcons';
 import ClipIcon from './components/ClipIcon';
 import LawSearchPanel from './components/LawSearchPanel';
 import SettingsModal from './components/SettingsModal';
@@ -745,10 +746,10 @@ function DashboardInner() {
                       </div>
                     )}
                     <div className="item-actions">
-                      <button className="icon-btn" onClick={() => moveItem(item, 'up')} disabled={idx === 0} title="위로" style={idx === 0 ? {opacity:0.3, cursor:'default'} : {}}>▲</button>
-                      <button className="icon-btn" onClick={() => moveItem(item, 'down')} disabled={idx === periodItems.length - 1} title="아래로" style={idx === periodItems.length - 1 ? {opacity:0.3, cursor:'default'} : {}}>▼</button>
-                      <button className="icon-btn" onClick={() => startEditItem(item)} title="수정">✏️</button>
-                      <button className="icon-btn" onClick={() => removeItem(item.id, item.name)} title="삭제">✕</button>
+                      <button className="icon-btn" onClick={() => moveItem(item, 'up')} disabled={idx === 0} title="위로" style={idx === 0 ? {opacity:0.3, cursor:'default'} : {}}><ActionIcon name="up" /></button>
+                      <button className="icon-btn" onClick={() => moveItem(item, 'down')} disabled={idx === periodItems.length - 1} title="아래로" style={idx === periodItems.length - 1 ? {opacity:0.3, cursor:'default'} : {}}><ActionIcon name="down" /></button>
+                      <button className="icon-btn" onClick={() => startEditItem(item)} title="수정"><ActionIcon name="edit" /></button>
+                      <button className="icon-btn" onClick={() => removeItem(item.id, item.name)} title="삭제" data-tone="danger"><ActionIcon name="del" /></button>
                     </div>
                   </div>
 
@@ -972,21 +973,20 @@ function DashboardInner() {
           {filteredTemplates.map((tpl, idx) => (
             <div className="item" key={tpl.id}>
               <div className="item-body">
-                <div className="item-name">📄 {tpl.file_name}</div>
+                <div className="item-name with-ico"><span className="row-ico"><ActionIcon name="doc" /></span>{tpl.file_name}</div>
                 <div className="item-meta">{new Date(tpl.created_at).toLocaleDateString('ko-KR')} 업로드</div>
               </div>
               <div className="item-actions">
-                <button className="icon-btn" onClick={() => moveTemplate(tpl, 'up', filteredTemplates)} disabled={idx === 0} title="위로" style={idx === 0 ? {opacity:0.3, cursor:'default'} : {}}>▲</button>
-                <button className="icon-btn" onClick={() => moveTemplate(tpl, 'down', filteredTemplates)} disabled={idx === filteredTemplates.length - 1} title="아래로" style={idx === filteredTemplates.length - 1 ? {opacity:0.3, cursor:'default'} : {}}>▼</button>
+                <button className="icon-btn" onClick={() => moveTemplate(tpl, 'up', filteredTemplates)} disabled={idx === 0} title="위로" style={idx === 0 ? {opacity:0.3, cursor:'default'} : {}}><ActionIcon name="up" /></button>
+                <button className="icon-btn" onClick={() => moveTemplate(tpl, 'down', filteredTemplates)} disabled={idx === filteredTemplates.length - 1} title="아래로" style={idx === filteredTemplates.length - 1 ? {opacity:0.3, cursor:'default'} : {}}><ActionIcon name="down" /></button>
                 <button
-                  className="icon-btn"
+                  className="icon-btn text-btn"
                   onClick={() => downloadTemplate(tpl)}
                   title="다운로드"
-                  style={{fontSize:13, fontWeight:700, padding:'6px 12px', color:'var(--safety)'}}
                 >
                   다운로드
                 </button>
-                <button className="icon-btn" onClick={() => deleteTemplate(tpl)} title="삭제">✕</button>
+                <button className="icon-btn" onClick={() => deleteTemplate(tpl)} title="삭제" data-tone="danger"><ActionIcon name="del" /></button>
               </div>
             </div>
           ))}

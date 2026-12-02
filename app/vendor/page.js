@@ -505,7 +505,7 @@ export default function VendorPage() {
                     {announcements.map(a => (
                       <div className="item" key={a.id} style={{cursor:'pointer'}} onClick={() => { setOpenAnnouncementId(a.id); setView('announcements'); }}>
                         <div className="item-body">
-                          <div className="item-name">{a.pinned && '📌 '}{a.title}</div>
+                          <div className="item-name">{a.pinned && <span className="pin-chip">공지</span>}{a.title}</div>
                           <div className="item-meta">{new Date(a.created_at).toLocaleDateString('ko-KR')}</div>
                         </div>
                       </div>

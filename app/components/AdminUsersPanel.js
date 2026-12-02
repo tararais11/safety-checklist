@@ -116,6 +116,7 @@ export default function AdminUsersPanel() {
           const chosenRole = roleChoices[p.id] || (p.company_name ? 'vendor' : 'user');
           return (
             <div className="item" key={p.id}>
+              <span className="avatar pending" aria-hidden="true">{(p.full_name || p.email || "?").trim().charAt(0).toUpperCase()}</span>
               <div className="item-body">
                 <div className="item-name">{p.full_name ? `${p.full_name} (${p.email})` : p.email}</div>
                 <div className="item-meta">
@@ -134,7 +135,7 @@ export default function AdminUsersPanel() {
                   <option value="vendor">협력업체</option>
                 </select>
                 <button className="add-btn" style={{fontSize:12, padding:'6px 12px'}} onClick={() => approveUser(p.id, chosenRole)}>승인</button>
-                <button className="icon-btn" style={{color:'var(--warn)'}} onClick={() => deleteUserCompletely(p.id, p.email)}>거절(삭제)</button>
+                <button className="icon-btn text-btn" data-tone="danger" onClick={() => deleteUserCompletely(p.id, p.email)}>거절(삭제)</button>
               </div>
             </div>
           );
@@ -183,6 +184,7 @@ export default function AdminUsersPanel() {
               </div>
             ) : (
               <>
+                <span className="avatar" aria-hidden="true">{(p.full_name || p.email || "?").trim().charAt(0).toUpperCase()}</span>
                 <div className="item-body">
                   <div className="item-name">
                     {p.full_name ? `${p.full_name} (${p.email})` : p.email} {p.role === 'admin' && <span className="badge ok">관리자</span>} {p.role === 'vendor' && <span className="badge warn">협력업체</span>}
@@ -194,10 +196,10 @@ export default function AdminUsersPanel() {
                   </div>
                 </div>
                 <div className="item-actions">
-                  <button className="icon-btn" onClick={() => startEdit(p)}>이름/직책/회사명 수정</button>
+                  <button className="icon-btn text-btn" onClick={() => startEdit(p)}>이름/직책/회사명 수정</button>
                   {p.role === 'admin' ? (
                     p.id !== currentUserId && (
-                      <button className="icon-btn" onClick={() => demoteAdmin(p.id)}>관리자 해제</button>
+                      <button className="icon-btn text-btn" onClick={() => demoteAdmin(p.id)}>관리자 해제</button>
                     )
                   ) : (
                     <>
@@ -209,9 +211,9 @@ export default function AdminUsersPanel() {
                         <option value="user">일반 사용자</option>
                         <option value="vendor">협력업체</option>
                       </select>
-                      <button className="icon-btn" onClick={() => makeAdmin(p.id)}>관리자로 지정</button>
-                      <button className="icon-btn" onClick={() => revokeUser(p.id)}>승인 취소</button>
-                      <button className="icon-btn" style={{color:'var(--warn)'}} onClick={() => deleteUserCompletely(p.id, p.email)}>완전 탈퇴</button>
+                      <button className="icon-btn text-btn" onClick={() => makeAdmin(p.id)}>관리자로 지정</button>
+                      <button className="icon-btn text-btn" onClick={() => revokeUser(p.id)}>승인 취소</button>
+                      <button className="icon-btn text-btn" data-tone="danger" onClick={() => deleteUserCompletely(p.id, p.email)}>완전 탈퇴</button>
                     </>
                   )}
                 </div>

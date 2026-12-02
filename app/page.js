@@ -685,41 +685,65 @@ function DashboardInner() {
 
       {view === 'checklist' && isAdmin && (
         <>
-          <div className="tabs">
-            {PERIODS.map(p => {
-              const pItems = items.filter(i => i.period === p.key);
-              const ck = getCycleKey(p.key);
-              const done = pItems.filter(i => doneMap[i.id]?.has(ck)).length;
-              return (
-                <div key={p.key} className={"tab" + (active === p.key ? " active" : "")} onClick={() => setActive(p.key)}>
-                  {p.label}
-                  <span className="count">{done}/{pItems.length}</span>
+          <div className="ws">
+            {/* 왼쪽: 점검 주기 메뉴 */}
+            <aside className="ws-side">
+              <div className="ws-side-tit">점검 주기</div>
+              <nav className="period-nav">
+                {PERIODS.map(p => {
+                  const pItems = items.filter(i => i.period === p.key);
+                  const ck = getCycleKey(p.key);
+                  const done = pItems.filter(i => doneMap[i.id]?.has(ck)).length;
+                  const pp = pItems.length ? Math.round((done / pItems.length) * 100) : 0;
+                  const allDone = pItems.length > 0 && done === pItems.length;
+                  return (
+                    <div key={p.key} className={"period-link" + (active === p.key ? " on" : "")} onClick={() => setActive(p.key)}>
+                      <div className="pl-top">
+                        <span className="pl-name">{p.label} 점검</span>
+                        <span className={"pl-count" + (allDone ? " all" : "")}>{done}/{pItems.length}</span>
+                      </div>
+                      <div className="pl-unit">{p.unit} · {cycleLabel(p.key)}</div>
+                      <div className="pl-bar"><i style={{ width: pp + '%' }} /></div>
+                    </div>
+                  );
+                })}
+              </nav>
+            </aside>
+
+            {/* 오른쪽: 요약 + 항목 */}
+            <section className="ws-main">
+              <div className="ws-title">
+                <div>
+                  <div className="ws-eyebrow">{cycleLabel(active)} 기준</div>
+                  <h2>{PERIODS.find(p => p.key === active).label} 점검 항목</h2>
                 </div>
-              );
-            })}
-          </div>
+              </div>
 
-          <div className="panel">
-            <div className="panel-head">
-              <h2>{PERIODS.find(p => p.key === active).label} 점검 항목</h2>
-              <div className="cycle-label">{cycleLabel(active)} 기준</div>
-            </div>
-            <div className="progress-row">
-              <div className="progress-bar"><div className="progress-fill" style={{ width: pct + '%' }}></div></div>
-              <div className="progress-text">{doneCount}/{total} 완료</div>
-            </div>
+              <div className="kpi-row">
+                <div className="kpi kpi-main">
+                  <div className="ring" style={{ '--p': pct }}><span>{pct}<small>%</small></span></div>
+                  <div>
+                    <div className="kpi-lbl">진행률</div>
+                    <div className="kpi-sub">{total ? (doneCount === total ? '이번 주기 점검을 모두 마쳤어요' : `${total - doneCount}개 항목이 남았어요`) : '점검 항목을 추가해 주세요'}</div>
+                  </div>
+                </div>
+                <div className="kpi"><div className="kpi-lbl">완료</div><div className="kpi-num ok">{doneCount}<small>건</small></div></div>
+                <div className="kpi"><div className="kpi-lbl">남은 항목</div><div className="kpi-num">{total - doneCount}<small>건</small></div></div>
+                <div className="kpi"><div className="kpi-lbl">증빙 첨부</div><div className="kpi-num">{periodItems.filter(i => fileMap[i.id]?.[cycleKey]).length}<small>건</small></div></div>
+              </div>
 
+              <div className="task-list">
             {periodItems.length === 0 && <div className="empty">항목이 없습니다. 아래에서 추가해보세요.</div>}
 
-            <div className="panel-scroll">
             {periodItems.map((item, idx) => {
               const isDone = !!doneMap[item.id]?.has(cycleKey);
               const evidence = fileMap[item.id]?.[cycleKey];
               const isOpen = expandedItem === item.id;
               return (
-                <div key={item.id}>
-                  <div className="item">
+                <div key={item.id} className={"task" + (isDone ? " is-done" : "") + (isOpen ? " is-open" : "")}>
+                  <div className="item task-row">
                     <div className={"check" + (isDone ? " done" : "")} onClick={() => toggleItem(item)}></div>
+                    <span className="task-no">{String(idx + 1).padStart(2, '0')}</span>
                     {editingItemId === item.id ? (
                       <div className="item-body" style={{display:'flex', gap:8, alignItems:'center'}}>
                         <input
@@ -727,10 +751,10 @@ function DashboardInner() {
                           onChange={e => setEditingItemText(e.target.value)}
                           onKeyDown={e => { if (e.key === 'Enter') saveEditItem(); if (e.key === 'Escape') cancelEditItem(); }}
                           autoFocus
-                          style={{flex:1, padding:'8px 10px', border:'1px solid var(--line)', borderRadius:4, fontSize:14}}
+                          style={{flex:1}}
                         />
-                        <button className="add-btn" style={{fontSize:12, padding:'6px 12px'}} onClick={saveEditItem}>저장</button>
-                        <button className="icon-btn" onClick={cancelEditItem}>취소</button>
+                        <button className="add-btn" onClick={saveEditItem}>저장</button>
+                        <button className="icon-btn text-btn" onClick={cancelEditItem}>취소</button>
                       </div>
                     ) : (
                       <div className="item-body" style={{cursor:'pointer'}} onClick={async () => {
@@ -740,11 +764,13 @@ function DashboardInner() {
                       }}>
                         <div className={"item-name" + (isDone ? " done" : "")}>{item.name}</div>
                         <div className="item-meta">
-                          {isDone ? <span className="badge ok">완료</span> : <span className="badge warn">미완료</span>}
-                          {evidence && <span style={{marginLeft:6}}><ClipIcon /> {evidence.name}</span>}
+                          {evidence
+                            ? <span className="file-chip"><ClipIcon /> {evidence.name}</span>
+                            : <span className="file-none">증빙 없음 · 눌러서 첨부</span>}
                         </div>
                       </div>
                     )}
+                    <span className={"status-pill" + (isDone ? " ok" : "")}>{isDone ? '완료' : '미완료'}</span>
                     <div className="item-actions">
                       <button className="icon-btn" onClick={() => moveItem(item, 'up')} disabled={idx === 0} title="위로" style={idx === 0 ? {opacity:0.3, cursor:'default'} : {}}><ActionIcon name="up" /></button>
                       <button className="icon-btn" onClick={() => moveItem(item, 'down')} disabled={idx === periodItems.length - 1} title="아래로" style={idx === periodItems.length - 1 ? {opacity:0.3, cursor:'default'} : {}}><ActionIcon name="down" /></button>
@@ -754,13 +780,10 @@ function DashboardInner() {
                   </div>
 
                   {isOpen && (
-                    <div style={{
-                      background:'#fbfaf6', border:'1px solid var(--line)', borderRadius:4,
-                      padding:'14px 16px', margin:'2px 0 10px', fontSize:13, lineHeight:1.7,
-                    }}>
+                    <div className="task-drawer">
                       {evidence ? (
                         <>
-                          <div style={{marginBottom:8}}>
+                          <div className="drawer-tit">
                             <ClipIcon /> <b>{evidence.name}</b>
                           </div>
                           {signedUrls[evidence.path] ? (
@@ -769,60 +792,64 @@ function DashboardInner() {
                                 <img
                                   src={signedUrls[evidence.path]}
                                   alt={evidence.name}
-                                  style={{maxWidth:'100%', maxHeight:480, borderRadius:4, border:'1px solid var(--line)', display:'block', marginBottom:8}}
+                                  className="drawer-media"
+                                  style={{maxHeight:480}}
                                 />
                               )}
                               {isPdfFile(evidence.name) && (
                                 <iframe
                                   src={signedUrls[evidence.path]}
                                   title={evidence.name}
-                                  style={{width:'100%', height:520, border:'1px solid var(--line)', borderRadius:4, marginBottom:8}}
+                                  className="drawer-media"
+                                  style={{height:520}}
                                 />
                               )}
-                              <a href={signedUrls[evidence.path]} target="_blank" rel="noopener noreferrer" style={{color:'var(--safety)'}}>
+                              <a href={signedUrls[evidence.path]} target="_blank" rel="noopener noreferrer" className="drawer-link">
                                 {isImageFile(evidence.name) || isPdfFile(evidence.name) ? '새 탭에서 크게 보기 ↗' : '파일 열어서 보기 ↗'}
                               </a>
                             </>
                           ) : (
                             <span style={{color:'var(--muted)'}}>미리보기 불러오는 중...</span>
                           )}
-                          <div style={{marginTop:10, display:'flex', gap:10}}>
-                            <label className="add-btn" style={{cursor:'pointer', fontSize:12}}>
+                          <div className="drawer-btns">
+                            <label className="add-btn" style={{cursor:'pointer'}}>
                               {uploading === item.id ? '업로드 중...' : '파일 교체'}
                               <input type="file" accept="application/pdf,image/*" style={{display:'none'}}
                                 onChange={e => e.target.files[0] && uploadEvidence(item, e.target.files[0])} />
                             </label>
-                            <button className="icon-btn" onClick={() => removeEvidence(item)}>첨부 삭제</button>
+                            <button className="icon-btn text-btn" data-tone="danger" onClick={() => removeEvidence(item)}>첨부 삭제</button>
                           </div>
                         </>
                       ) : (
-                        <>
-                          <div style={{marginBottom:8, color:'var(--muted)'}}>
-                            이번 주기({cycleLabel(item.period)}) 완료 증빙자료가 아직 없어요.
+                        <div className="drawer-empty">
+                          <div>
+                            <b>증빙자료를 올려 주세요</b>
+                            <p>이번 주기({cycleLabel(item.period)}) 완료 증빙자료가 아직 없어요. PDF나 사진을 올릴 수 있어요.</p>
                           </div>
-                          <label className="add-btn" style={{cursor:'pointer', fontSize:12}}>
+                          <label className="add-btn" style={{cursor:'pointer'}}>
                             {uploading === item.id ? '업로드 중...' : 'PDF·사진 첨부하기'}
                             <input type="file" accept="application/pdf,image/*" style={{display:'none'}}
                               onChange={e => e.target.files[0] && uploadEvidence(item, e.target.files[0])} />
                           </label>
-                        </>
+                        </div>
                       )}
                     </div>
                   )}
                 </div>
               );
             })}
-            </div>
+              </div>
 
-            <div className="add-row">
-              <input
-                placeholder={`${PERIODS.find(p => p.key === active).label} 항목 추가...`}
-                value={newItemText}
-                onChange={e => setNewItemText(e.target.value)}
-                onKeyDown={e => { if (e.key === 'Enter') addItem(); }}
-              />
-              <button className="add-btn" onClick={addItem}>추가</button>
-            </div>
+              <div className="add-row add-card">
+                <input
+                  placeholder={`${PERIODS.find(p => p.key === active).label} 점검 항목을 입력하고 Enter를 누르세요`}
+                  value={newItemText}
+                  onChange={e => setNewItemText(e.target.value)}
+                  onKeyDown={e => { if (e.key === 'Enter') addItem(); }}
+                />
+                <button className="add-btn" onClick={addItem}>+ 항목 추가</button>
+              </div>
+            </section>
           </div>
         </>
       )}
@@ -933,64 +960,79 @@ function DashboardInner() {
 
         return (
         <>
-          <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:14, flexWrap:'wrap', gap:10}}>
-            <div className="tabs" style={{margin:0}}>
+        <div className="ws">
+          {/* 왼쪽: 분류(폴더) 메뉴 */}
+          <aside className="ws-side">
+            <div className="ws-side-tit">양식 분류</div>
+            <nav className="period-nav">
               {allCategories.map(cat => (
-                <div key={cat} className={"tab" + (templateCategory === cat ? " active" : "")} onClick={() => setTemplateCategory(cat)}>
-                  {cat}<span className="count">{templates.filter(t => (t.category || '일반') === cat).length}</span>
+                <div key={cat} className={"period-link folder-link" + (templateCategory === cat ? " on" : "")} onClick={() => setTemplateCategory(cat)}>
+                  <div className="pl-top">
+                    <span className="pl-name">{cat}</span>
+                    <span className="pl-count">{templates.filter(t => (t.category || '일반') === cat).length}</span>
+                  </div>
                 </div>
               ))}
-              {showNewCategoryInput ? (
-                <div style={{display:'flex', gap:6, alignItems:'center', marginLeft:4}}>
-                  <input
-                    placeholder="새 카테고리명"
-                    value={newCategoryInput}
-                    onChange={e => setNewCategoryInput(e.target.value)}
-                    autoFocus
-                    style={{padding:'8px 10px', border:'1px solid var(--line)', borderRadius:4, fontSize:13, width:120}}
-                  />
-                  <button className="icon-btn" onClick={() => {
+            </nav>
+            {showNewCategoryInput ? (
+              <div className="new-cat">
+                <input
+                  placeholder="새 분류 이름"
+                  value={newCategoryInput}
+                  onChange={e => setNewCategoryInput(e.target.value)}
+                  autoFocus
+                />
+                <div className="new-cat-btns">
+                  <button className="add-btn" onClick={() => {
                     if (newCategoryInput.trim()) { setTemplateCategory(newCategoryInput.trim()); }
                     setShowNewCategoryInput(false); setNewCategoryInput('');
                   }}>확인</button>
-                  <button className="icon-btn" onClick={() => { setShowNewCategoryInput(false); setNewCategoryInput(''); }}>취소</button>
+                  <button className="icon-btn text-btn" onClick={() => { setShowNewCategoryInput(false); setNewCategoryInput(''); }}>취소</button>
                 </div>
-              ) : (
-                <div className="tab" onClick={() => setShowNewCategoryInput(true)}>+ 새 카테고리</div>
-              )}
+              </div>
+            ) : (
+              <div className="side-add" onClick={() => setShowNewCategoryInput(true)}>+ 새 분류 만들기</div>
+            )}
+          </aside>
+
+          {/* 오른쪽: 파일 목록 */}
+          <section className="ws-main">
+            <div className="ws-title">
+              <div>
+                <div className="ws-eyebrow">양식함</div>
+                <h2>{templateCategory} <span className="ws-count">{filteredTemplates.length}개</span></h2>
+              </div>
+              <label className="add-btn add-red" style={{cursor:'pointer'}}>
+                {templateUploading ? '업로드 중...' : '+ 양식 올리기'}
+                <input type="file" style={{display:'none'}}
+                  onChange={e => e.target.files[0] && uploadTemplate(e.target.files[0])} />
+              </label>
             </div>
 
-            <label className="add-btn" style={{cursor:'pointer'}}>
-              {templateUploading ? '업로드 중...' : `+ "${templateCategory}"에 양식 올리기`}
-              <input type="file" style={{display:'none'}}
-                onChange={e => e.target.files[0] && uploadTemplate(e.target.files[0])} />
-            </label>
-          </div>
+            {filteredTemplates.length === 0 && <div className="empty-card">이 분류에는 아직 올린 양식이 없어요.<br/>오른쪽 위 ‘양식 올리기’로 파일을 추가하세요.</div>}
 
-          <div className="panel panel-scroll">
-          {filteredTemplates.length === 0 && <div className="empty">이 카테고리에는 아직 올린 양식이 없어요.</div>}
-
-          {filteredTemplates.map((tpl, idx) => (
-            <div className="item" key={tpl.id}>
-              <div className="item-body">
-                <div className="item-name with-ico"><span className="row-ico"><ActionIcon name="doc" /></span>{tpl.file_name}</div>
-                <div className="item-meta">{new Date(tpl.created_at).toLocaleDateString('ko-KR')} 업로드</div>
+            <div className="file-grid">
+            {filteredTemplates.map((tpl, idx) => {
+              const ext = ((tpl.file_name || '').split('.').pop() || '').toLowerCase();
+              return (
+              <div className="file-card" key={tpl.id}>
+                <div className={"file-type ft-" + ext}>{ext ? ext.toUpperCase() : 'FILE'}</div>
+                <div className="file-name" title={tpl.file_name}>{tpl.file_name}</div>
+                <div className="file-date">{new Date(tpl.created_at).toLocaleDateString('ko-KR')} 업로드</div>
+                <div className="file-foot">
+                  <button className="add-btn file-dl" onClick={() => downloadTemplate(tpl)} title="다운로드">다운로드</button>
+                  <div className="item-actions">
+                    <button className="icon-btn" onClick={() => moveTemplate(tpl, 'up', filteredTemplates)} disabled={idx === 0} title="앞으로" style={idx === 0 ? {opacity:0.3, cursor:'default'} : {}}><ActionIcon name="up" /></button>
+                    <button className="icon-btn" onClick={() => moveTemplate(tpl, 'down', filteredTemplates)} disabled={idx === filteredTemplates.length - 1} title="뒤로" style={idx === filteredTemplates.length - 1 ? {opacity:0.3, cursor:'default'} : {}}><ActionIcon name="down" /></button>
+                    <button className="icon-btn" onClick={() => deleteTemplate(tpl)} title="삭제" data-tone="danger"><ActionIcon name="del" /></button>
+                  </div>
+                </div>
               </div>
-              <div className="item-actions">
-                <button className="icon-btn" onClick={() => moveTemplate(tpl, 'up', filteredTemplates)} disabled={idx === 0} title="위로" style={idx === 0 ? {opacity:0.3, cursor:'default'} : {}}><ActionIcon name="up" /></button>
-                <button className="icon-btn" onClick={() => moveTemplate(tpl, 'down', filteredTemplates)} disabled={idx === filteredTemplates.length - 1} title="아래로" style={idx === filteredTemplates.length - 1 ? {opacity:0.3, cursor:'default'} : {}}><ActionIcon name="down" /></button>
-                <button
-                  className="icon-btn text-btn"
-                  onClick={() => downloadTemplate(tpl)}
-                  title="다운로드"
-                >
-                  다운로드
-                </button>
-                <button className="icon-btn" onClick={() => deleteTemplate(tpl)} title="삭제" data-tone="danger"><ActionIcon name="del" /></button>
-              </div>
+              );
+            })}
             </div>
-          ))}
-          </div>
+          </section>
+        </div>
         </>
         );
       })()}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import ActionIcon from './ActionIcons';
 import { createClient } from '../../lib/supabase/client';
 import ClipIcon from './ClipIcon';
 
@@ -311,30 +312,38 @@ export default function AdminEvalReviewPanel() {
     <>
       {error && <div className="disclaimer">{error}</div>}
 
-      <div className="tabs" style={{marginBottom:16}}>
+      <div className="stat-filter">
         {['all', 'pending', 'submitted', 'reviewed'].map(f => (
-          <div key={f} className={"tab" + (filter === f ? " active" : "")} onClick={() => setFilter(f)}>
-            {f === 'all' ? '전체' : statusLabel[f]}
-            <span className="count">{f === 'all' ? evaluations.length : evaluations.filter(e => e.status === f).length}</span>
+          <div key={f} className={"stat-card st-" + f + (filter === f ? " on" : "")} onClick={() => setFilter(f)}>
+            <div className="kpi-lbl">{f === 'all' ? '전체 평가' : statusLabel[f]}</div>
+            <div className="kpi-num">{f === 'all' ? evaluations.length : evaluations.filter(e => e.status === f).length}<small>건</small></div>
           </div>
         ))}
       </div>
 
-      <div className="panel">
-        <div className="panel-head"><h2>평가 목록</h2></div>
-        {filtered.length === 0 && <div className="empty">해당하는 평가가 없어요.</div>}
+      <div className="ws-title">
+        <div>
+          <div className="ws-eyebrow">협력업체 평가</div>
+          <h2>{filter === 'all' ? '전체 평가' : statusLabel[filter]} <span className="ws-count">{filtered.length}건</span></h2>
+        </div>
+      </div>
+
+      <div className="task-list">
+        {filtered.length === 0 && <div className="empty-card">해당하는 평가가 없어요.</div>}
         {filtered.map(ev => (
-          <div className="item" key={ev.id} style={{cursor:'pointer'}} onClick={() => openReview(ev)}>
-            <div className="item-body">
-              <div className="item-name">{ev.eval_templates?.title} — {ev.profiles?.company_name || ev.profiles?.email}</div>
-              <div className="item-meta">
-                {ev.period_start} ~ {ev.period_end}
-                <span className={"badge " + (ev.status === 'reviewed' ? 'ok' : 'warn')} style={{marginLeft:8}}>{statusLabel[ev.status]}</span>
+          <div className="task" key={ev.id}>
+            <div className="item task-row" style={{cursor:'pointer'}} onClick={() => openReview(ev)}>
+              <span className="avatar co" aria-hidden="true">{(ev.profiles?.company_name || ev.profiles?.email || '?').trim().charAt(0).toUpperCase()}</span>
+              <div className="item-body">
+                <div className="ev-co">{ev.profiles?.company_name || ev.profiles?.email}</div>
+                <div className="item-name">{ev.eval_templates?.title}</div>
+                <div className="item-meta">평가기간 {ev.period_start} ~ {ev.period_end}</div>
               </div>
-            </div>
-            <div className="item-actions">
-              <span className="icon-btn">보기 / 검토 →</span>
-              <button className="icon-btn" style={{color:'var(--warn)'}} onClick={e => { e.stopPropagation(); deleteEvaluation(ev); }}>삭제</button>
+              <span className={"status-pill st-" + ev.status}>{statusLabel[ev.status]}</span>
+              <div className="item-actions ev-actions">
+                <span className="add-btn file-dl">보기 / 검토</span>
+                <button className="icon-btn" title="삭제" data-tone="danger" onClick={e => { e.stopPropagation(); deleteEvaluation(ev); }}><ActionIcon name="del" /></button>
+              </div>
             </div>
           </div>
         ))}

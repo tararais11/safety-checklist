@@ -105,6 +105,19 @@ export default function AdminUsersPanel() {
   return (
     <>
       {error && <div className="disclaimer">{error}</div>}
+      <div className="kpi-row kpi-4">
+        <div className="kpi kpi-main">
+          <div className="kpi-big">{approved.length}<small>명</small></div>
+          <div>
+            <div className="kpi-lbl">승인된 회원</div>
+            <div className="kpi-sub">{pending.length ? `가입 승인을 기다리는 사람이 ${pending.length}명 있어요` : '처리할 가입 신청이 없어요'}</div>
+          </div>
+        </div>
+        <div className="kpi"><div className="kpi-lbl">관리자</div><div className="kpi-num">{approved.filter(p => p.role === 'admin').length}<small>명</small></div></div>
+        <div className="kpi"><div className="kpi-lbl">협력업체</div><div className="kpi-num">{approved.filter(p => p.role === 'vendor').length}<small>명</small></div></div>
+        <div className="kpi"><div className="kpi-lbl">승인 대기</div><div className={"kpi-num" + (pending.length ? " warn" : "")}>{pending.length}<small>명</small></div></div>
+      </div>
+
 
       <div className="panel" style={{marginBottom:20}}>
         <div className="panel-head">
@@ -118,9 +131,9 @@ export default function AdminUsersPanel() {
             <div className="item" key={p.id}>
               <span className="avatar pending" aria-hidden="true">{(p.full_name || p.email || "?").trim().charAt(0).toUpperCase()}</span>
               <div className="item-body">
-                <div className="item-name">{p.full_name ? `${p.full_name} (${p.email})` : p.email}</div>
+                <div className="item-name">{p.full_name || p.email}</div>
                 <div className="item-meta">
-                  가입일: {new Date(p.created_at).toLocaleDateString('ko-KR')}
+                  {p.full_name && <span className="u-mail">{p.email}</span>}가입일: {new Date(p.created_at).toLocaleDateString('ko-KR')}
                   {p.position && <span style={{marginLeft:8}}>· 직책: {p.position}</span>}
                   {p.company_name && <span style={{marginLeft:8}}>· 회사명: {p.company_name}</span>}
                 </div>
@@ -187,11 +200,11 @@ export default function AdminUsersPanel() {
                 <span className="avatar" aria-hidden="true">{(p.full_name || p.email || "?").trim().charAt(0).toUpperCase()}</span>
                 <div className="item-body">
                   <div className="item-name">
-                    {p.full_name ? `${p.full_name} (${p.email})` : p.email} {p.role === 'admin' && <span className="badge ok">관리자</span>} {p.role === 'vendor' && <span className="badge warn">협력업체</span>}
+                    {p.full_name || p.email} {p.role === 'admin' && <span className="badge ok">관리자</span>} {p.role === 'vendor' && <span className="badge warn">협력업체</span>}
                     {p.company_name && <span style={{marginLeft:8, color:'var(--muted)', fontWeight:400}}>({p.company_name})</span>}
                   </div>
                   <div className="item-meta">
-                    가입일: {new Date(p.created_at).toLocaleDateString('ko-KR')}
+                    {p.full_name && <span className="u-mail">{p.email}</span>}가입일: {new Date(p.created_at).toLocaleDateString('ko-KR')}
                     {p.position && <span style={{marginLeft:8}}>· 직책: {p.position}</span>}
                   </div>
                 </div>

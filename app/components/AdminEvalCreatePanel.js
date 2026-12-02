@@ -218,103 +218,112 @@ export default function AdminEvalCreatePanel() {
     <>
       {error && <div className="disclaimer">{error}</div>}
 
-      <div className="panel" style={{marginBottom:20}}>
-        <div className="panel-head"><h2>평가 템플릿</h2></div>
-        <div className="add-row" style={{flexDirection:'column', alignItems:'stretch', gap:8}}>
-          <input placeholder="평가명 (예: 2026년 협력업체 안전보건수준평가)" value={newTitle} onChange={e => setNewTitle(e.target.value)} />
-          <input placeholder="평가근거 (예: 산업안전보건법 제61조)" value={newLegalBasis} onChange={e => setNewLegalBasis(e.target.value)} />
-          <input placeholder="평가제출 유의사항" value={newNotes} onChange={e => setNewNotes(e.target.value)} />
-          <button className="add-btn" onClick={createTemplate} style={{alignSelf:'flex-start'}}>+ 템플릿 만들기</button>
-        </div>
+      {/* 진행 단계 + 요약 */}
+      <div className="steps">
+        <div className="step"><span className="step-no">1</span><div><b>템플릿 만들기</b><p>평가명·근거·유의사항</p></div><span className="step-val">{templates.length}<small>개</small></span></div>
+        <div className="step"><span className="step-no">2</span><div><b>평가 항목 채우기</b><p>내용·기준·배점</p></div><span className="step-val">{templates.reduce((n, t) => n + t.eval_criteria.length, 0)}<small>항목</small></span></div>
+        <div className="step"><span className="step-no">3</span><div><b>협력업체 배정</b><p>기간을 정해 보내기</p></div><span className="step-val">{vendors.length}<small>곳</small></span></div>
+      </div>
 
+      <div className="ws ws-right">
+        {/* 왼쪽: 템플릿 목록 */}
+        <section className="ws-main">
+          <div className="ws-title">
+            <div>
+              <div className="ws-eyebrow">평가 템플릿</div>
+              <h2>템플릿 목록 <span className="ws-count">{templates.length}개</span></h2>
+            </div>
+          </div>
+
+          {templates.length === 0 && <div className="empty-card">아직 만든 템플릿이 없어요.<br/>오른쪽 ‘새 템플릿 만들기’에서 시작하세요.</div>}
+
+          <div className="task-list">
         {templates.map(t => {
           const isOpen = expandedTemplateId === t.id;
           const isEditingTemplate = editingTemplateId === t.id;
+          const baseScore = t.eval_criteria.filter(c => !c.is_bonus).reduce((n, c) => n + (Number(c.max_score) || 0), 0);
           return (
-          <div
-            key={t.id}
-            style={{
-              marginTop:14, background:'var(--panel)', border:'1px solid var(--line)', borderRadius:6,
-              overflow:'hidden',
-            }}
-          >
+          <div key={t.id} className={"task tpl-card" + (isOpen ? " is-open" : "")}>
             {isEditingTemplate ? (
-              <div style={{padding:'14px 16px', borderLeft:'4px solid var(--safety)'}}>
-                <input
-                  placeholder="평가명"
-                  value={editTemplateDraft.title}
-                  onChange={e => setEditTemplateDraft(prev => ({ ...prev, title: e.target.value }))}
-                  style={{width:'100%', marginBottom:8, padding:'9px 11px', border:'1px solid var(--line)', borderRadius:3, fontSize:14}}
-                />
-                <input
-                  placeholder="평가근거"
-                  value={editTemplateDraft.legal_basis}
-                  onChange={e => setEditTemplateDraft(prev => ({ ...prev, legal_basis: e.target.value }))}
-                  style={{width:'100%', marginBottom:8, padding:'9px 11px', border:'1px solid var(--line)', borderRadius:3, fontSize:13.5}}
-                />
-                <input
-                  placeholder="평가제출 유의사항"
-                  value={editTemplateDraft.notes}
-                  onChange={e => setEditTemplateDraft(prev => ({ ...prev, notes: e.target.value }))}
-                  style={{width:'100%', marginBottom:10, padding:'9px 11px', border:'1px solid var(--line)', borderRadius:3, fontSize:13.5}}
-                />
-                <div style={{display:'flex', gap:8}}>
-                  <button className="add-btn" style={{fontSize:12, padding:'6px 12px'}} onClick={() => saveEditTemplate(t.id)}>저장</button>
-                  <button className="icon-btn" onClick={cancelEditTemplate}>취소</button>
+              <div className="tpl-edit">
+                <label className="fld"><span>평가명</span>
+                  <input
+                    placeholder="평가명"
+                    value={editTemplateDraft.title}
+                    onChange={e => setEditTemplateDraft(prev => ({ ...prev, title: e.target.value }))}
+                  />
+                </label>
+                <label className="fld"><span>평가근거</span>
+                  <input
+                    placeholder="평가근거"
+                    value={editTemplateDraft.legal_basis}
+                    onChange={e => setEditTemplateDraft(prev => ({ ...prev, legal_basis: e.target.value }))}
+                  />
+                </label>
+                <label className="fld"><span>제출 유의사항</span>
+                  <input
+                    placeholder="평가제출 유의사항"
+                    value={editTemplateDraft.notes}
+                    onChange={e => setEditTemplateDraft(prev => ({ ...prev, notes: e.target.value }))}
+                  />
+                </label>
+                <div className="drawer-btns">
+                  <button className="add-btn" onClick={() => saveEditTemplate(t.id)}>저장</button>
+                  <button className="icon-btn text-btn" onClick={cancelEditTemplate}>취소</button>
                 </div>
               </div>
             ) : (
-            <div
-              style={{
-                display:'flex', justifyContent:'space-between', alignItems:'center',
-                padding:'14px 16px', cursor:'pointer',
-                borderLeft:'4px solid var(--safety)',
-              }}
-              onClick={() => setExpandedTemplateId(isOpen ? null : t.id)}
-            >
-              <div>
-                <div style={{fontWeight:800, fontSize:15}}>
-                  {t.title} <span className="count" style={{marginLeft:6}}>{t.eval_criteria.length}개 항목</span>
+            <div className="tpl-head" onClick={() => setExpandedTemplateId(isOpen ? null : t.id)}>
+              <span className="avatar co tpl-ico" aria-hidden="true"><ActionIcon name="doc" /></span>
+              <div className="item-body">
+                <div className="item-name">{t.title}</div>
+                <div className="tpl-meta">
+                  <span className="file-chip">{t.eval_criteria.length}개 항목</span>
+                  <span className="file-chip">기본 {baseScore}점</span>
+                  {t.legal_basis && <span className="tpl-basis">근거: {t.legal_basis}</span>}
                 </div>
-                {t.legal_basis && <div style={{fontSize:12, color:'var(--muted)', marginTop:3}}>근거: {t.legal_basis}</div>}
               </div>
-              <div style={{display:'flex', alignItems:'center', gap:12}}>
-                <button className="icon-btn" onClick={e => { e.stopPropagation(); startEditTemplate(t); }}>수정</button>
-                <button className="icon-btn" onClick={e => { e.stopPropagation(); deleteTemplate(t.id); }}>템플릿 삭제</button>
-                <span style={{fontSize:16, color:'var(--muted)'}}>{isOpen ? '▲' : '▼'}</span>
+              <div className="item-actions ev-actions">
+                <button className="icon-btn" title="수정" onClick={e => { e.stopPropagation(); startEditTemplate(t); }}><ActionIcon name="edit" /></button>
+                <button className="icon-btn" title="템플릿 삭제" data-tone="danger" onClick={e => { e.stopPropagation(); deleteTemplate(t.id); }}><ActionIcon name="del" /></button>
+                <span className={"chev" + (isOpen ? " up" : "")}><ActionIcon name="down" /></span>
               </div>
             </div>
             )}
 
             {isOpen && (
-              <div style={{padding:'0 16px 16px', borderTop:'1px solid #eee6d3'}}>
-                {t.eval_criteria.map(c => {
+              <div className="tpl-body">
+                {t.eval_criteria.length === 0 && <div className="crit-empty">아직 평가 항목이 없어요. 아래에서 첫 항목을 추가하세요.</div>}
+                {t.eval_criteria.map((c, ci) => {
                   const isEditingCriterion = editingCriterionId === c.id;
                   return (
-                  <div className="item" key={c.id} style={isEditingCriterion ? {flexDirection:'column', alignItems:'stretch'} : {}}>
+                  <div className={"crit" + (isEditingCriterion ? " editing" : "")} key={c.id}>
                     {isEditingCriterion ? (
-                      <div style={{width:'100%'}}>
-                        <input
-                          placeholder="평가내용"
-                          value={editCriterionDraft.content}
-                          onChange={e => setEditCriterionDraft(prev => ({ ...prev, content: e.target.value }))}
-                          style={{width:'100%', marginBottom:8, padding:'8px 10px', border:'1px solid var(--line)', borderRadius:3, fontSize:13.5}}
-                        />
-                        <textarea
-                          placeholder="평가기준 설명"
-                          value={editCriterionDraft.criteria_text}
-                          onChange={e => setEditCriterionDraft(prev => ({ ...prev, criteria_text: e.target.value }))}
-                          rows={3}
-                          style={{width:'100%', marginBottom:8, padding:'8px 10px', border:'1px solid var(--line)', borderRadius:3, fontSize:13, fontFamily:'inherit', resize:'vertical'}}
-                        />
-                        <div style={{display:'flex', gap:8, alignItems:'center'}}>
+                      <div className="crit-form">
+                        <label className="fld"><span>평가내용</span>
                           <input
-                            type="number" placeholder="배점"
-                            value={editCriterionDraft.max_score}
-                            onChange={e => setEditCriterionDraft(prev => ({ ...prev, max_score: e.target.value }))}
-                            style={{width:80, padding:'8px 10px', border:'1px solid var(--line)', borderRadius:3, fontSize:13.5}}
+                            placeholder="평가내용"
+                            value={editCriterionDraft.content}
+                            onChange={e => setEditCriterionDraft(prev => ({ ...prev, content: e.target.value }))}
                           />
-                          <label style={{display:'flex', alignItems:'center', gap:5, fontSize:12.5, color:'var(--muted)', whiteSpace:'nowrap'}}>
+                        </label>
+                        <label className="fld"><span>평가기준 설명</span>
+                          <textarea
+                            placeholder="평가기준 설명"
+                            value={editCriterionDraft.criteria_text}
+                            onChange={e => setEditCriterionDraft(prev => ({ ...prev, criteria_text: e.target.value }))}
+                            rows={3}
+                          />
+                        </label>
+                        <div className="crit-form-foot">
+                          <label className="fld fld-score"><span>배점</span>
+                            <input
+                              type="number" placeholder="배점"
+                              value={editCriterionDraft.max_score}
+                              onChange={e => setEditCriterionDraft(prev => ({ ...prev, max_score: e.target.value }))}
+                            />
+                          </label>
+                          <label className="chk">
                             <input
                               type="checkbox"
                               checked={!!editCriterionDraft.is_bonus}
@@ -322,21 +331,22 @@ export default function AdminEvalCreatePanel() {
                             />
                             가점 항목
                           </label>
-                          <button className="add-btn" style={{fontSize:12, padding:'6px 12px'}} onClick={() => saveEditCriterion(t.id, c.id)}>저장</button>
-                          <button className="icon-btn" onClick={cancelEditCriterion}>취소</button>
+                          <div className="drawer-btns">
+                            <button className="add-btn" onClick={() => saveEditCriterion(t.id, c.id)}>저장</button>
+                            <button className="icon-btn text-btn" onClick={cancelEditCriterion}>취소</button>
+                          </div>
                         </div>
                       </div>
                     ) : (
                       <>
+                        <span className="crit-no">{String(ci + 1).padStart(2, '0')}</span>
                         <div className="item-body">
-                          <div className="item-name">
-                            {c.content} <span style={{color:'var(--muted)', fontWeight:500, fontSize:12}}>({c.is_bonus ? '가점' : '배점'} {c.max_score})</span>
-                            {c.is_bonus && <span className="badge" style={{marginLeft:6, background:'var(--ok-bg)', color:'var(--ok)'}}>가점 항목</span>}
-                          </div>
-                          <div className="item-meta" style={{whiteSpace:'pre-wrap'}}>{c.criteria_text}</div>
+                          <div className="item-name">{c.content}</div>
+                          {c.criteria_text && <div className="crit-text">{c.criteria_text}</div>}
                         </div>
+                        <span className={"score-pill" + (c.is_bonus ? " bonus" : "")}>{c.is_bonus ? '가점 ' : ''}{c.max_score}<small>점</small></span>
                         <div className="item-actions">
-                          <button className="icon-btn" onClick={() => startEditCriterion(c)}>수정</button>
+                          <button className="icon-btn" title="수정" onClick={() => startEditCriterion(c)}><ActionIcon name="edit" size={16} /></button>
                           <button className="icon-btn" onClick={() => removeCriterion(t.id, c.id, c.content)} title="삭제" data-tone="danger"><ActionIcon name="del" size={16} /></button>
                         </div>
                       </>
@@ -345,61 +355,94 @@ export default function AdminEvalCreatePanel() {
                   );
                 })}
 
-                <div className="add-row" style={{marginTop:10, alignItems:'flex-start'}}>
-                  <input
-                    placeholder="평가내용"
-                    value={criterionDraft[t.id]?.content || ''}
-                    onChange={e => setCriterionDraft(prev => ({ ...prev, [t.id]: { ...prev[t.id], content: e.target.value } }))}
-                    style={{flex:2}}
-                  />
-                  <textarea
-                    placeholder="평가기준 설명 (줄바꿈 가능: 우수/보통/미흡 기준을 줄마다 나눠서 써보세요)"
-                    value={criterionDraft[t.id]?.criteria_text || ''}
-                    onChange={e => setCriterionDraft(prev => ({ ...prev, [t.id]: { ...prev[t.id], criteria_text: e.target.value } }))}
-                    rows={3}
-                    style={{flex:2, padding:'9px 11px', border:'1px solid var(--line)', borderRadius:3, fontSize:13.5, fontFamily:'inherit', background:'#fbfaf6', resize:'vertical'}}
-                  />
-                  <input
-                    type="number" placeholder="배점"
-                    value={criterionDraft[t.id]?.max_score ?? ''}
-                    onChange={e => setCriterionDraft(prev => ({ ...prev, [t.id]: { ...prev[t.id], max_score: e.target.value } }))}
-                    style={{width:80}}
-                  />
-                  <label style={{display:'flex', alignItems:'center', gap:5, fontSize:12.5, color:'var(--muted)', whiteSpace:'nowrap'}}>
+                <div className="crit-add">
+                  <div className="crit-add-tit">+ 평가 항목 추가</div>
+                  <label className="fld"><span>평가내용</span>
                     <input
-                      type="checkbox"
-                      checked={!!criterionDraft[t.id]?.is_bonus}
-                      onChange={e => setCriterionDraft(prev => ({ ...prev, [t.id]: { ...prev[t.id], is_bonus: e.target.checked } }))}
+                      placeholder="예: 안전보건관리체계 구축 여부"
+                      value={criterionDraft[t.id]?.content || ''}
+                      onChange={e => setCriterionDraft(prev => ({ ...prev, [t.id]: { ...prev[t.id], content: e.target.value } }))}
                     />
-                    가점 항목
                   </label>
-                  <button className="add-btn" onClick={() => addCriterion(t.id)}>추가</button>
+                  <label className="fld"><span>평가기준 설명</span>
+                    <textarea
+                      placeholder="줄바꿈 가능: 우수/보통/미흡 기준을 줄마다 나눠서 써보세요"
+                      value={criterionDraft[t.id]?.criteria_text || ''}
+                      onChange={e => setCriterionDraft(prev => ({ ...prev, [t.id]: { ...prev[t.id], criteria_text: e.target.value } }))}
+                      rows={3}
+                    />
+                  </label>
+                  <div className="crit-form-foot">
+                    <label className="fld fld-score"><span>배점</span>
+                      <input
+                        type="number" placeholder="0"
+                        value={criterionDraft[t.id]?.max_score ?? ''}
+                        onChange={e => setCriterionDraft(prev => ({ ...prev, [t.id]: { ...prev[t.id], max_score: e.target.value } }))}
+                      />
+                    </label>
+                    <label className="chk">
+                      <input
+                        type="checkbox"
+                        checked={!!criterionDraft[t.id]?.is_bonus}
+                        onChange={e => setCriterionDraft(prev => ({ ...prev, [t.id]: { ...prev[t.id], is_bonus: e.target.checked } }))}
+                      />
+                      가점 항목
+                    </label>
+                    <button className="add-btn add-red" onClick={() => addCriterion(t.id)}>항목 추가</button>
+                  </div>
                 </div>
               </div>
             )}
           </div>
           );
         })}
-      </div>
+          </div>
+        </section>
 
-      <div className="panel">
-        <div className="panel-head"><h2>평가 배정</h2></div>
-        <div className="add-row" style={{flexWrap:'wrap'}}>
-          <select value={assignTemplateId} onChange={e => setAssignTemplateId(e.target.value)} style={{padding:'9px 11px', border:'1px solid var(--line)', borderRadius:4}}>
-            <option value="">평가 템플릿 선택</option>
-            {templates.map(t => <option key={t.id} value={t.id}>{t.title}</option>)}
-          </select>
-          <select value={assignVendorId} onChange={e => setAssignVendorId(e.target.value)} style={{padding:'9px 11px', border:'1px solid var(--line)', borderRadius:4}}>
-            <option value="">협력업체 선택</option>
-            {vendors.length > 0 && <option value="__all__">🏢 전체 협력업체 ({vendors.length}곳)</option>}
-            {vendors.map(v => <option key={v.id} value={v.id}>{v.company_name || v.email}</option>)}
-          </select>
-          <input type="date" value={assignStart} onChange={e => setAssignStart(e.target.value)} />
-          <input type="date" value={assignEnd} onChange={e => setAssignEnd(e.target.value)} />
-          <button className="add-btn" onClick={createEvaluation}>평가 배정하기</button>
-        </div>
-        {assignMsg && <div className="auth-msg success" style={{marginTop:12}}>{assignMsg}</div>}
-        {vendors.length === 0 && <div className="empty">아직 승인된 협력업체 계정이 없어요. "회원 관리"에서 회원가입을 "협력업체"로 승인해주세요.</div>}
+        {/* 오른쪽: 만들기 · 배정 */}
+        <aside className="ws-side side-forms">
+          <div className="form-card">
+            <div className="form-tit"><span className="step-no sm">1</span>새 템플릿 만들기</div>
+            <label className="fld"><span>평가명</span>
+              <input placeholder="예: 2026년 협력업체 안전보건수준평가" value={newTitle} onChange={e => setNewTitle(e.target.value)} />
+            </label>
+            <label className="fld"><span>평가근거</span>
+              <input placeholder="예: 산업안전보건법 제61조" value={newLegalBasis} onChange={e => setNewLegalBasis(e.target.value)} />
+            </label>
+            <label className="fld"><span>제출 유의사항</span>
+              <input placeholder="협력업체에 안내할 내용" value={newNotes} onChange={e => setNewNotes(e.target.value)} />
+            </label>
+            <button className="add-btn btn-block" onClick={createTemplate}>+ 템플릿 만들기</button>
+          </div>
+
+          <div className="form-card">
+            <div className="form-tit"><span className="step-no sm">3</span>협력업체에 평가 배정</div>
+            <label className="fld"><span>평가 템플릿</span>
+              <select value={assignTemplateId} onChange={e => setAssignTemplateId(e.target.value)}>
+                <option value="">평가 템플릿 선택</option>
+                {templates.map(t => <option key={t.id} value={t.id}>{t.title}</option>)}
+              </select>
+            </label>
+            <label className="fld"><span>협력업체</span>
+              <select value={assignVendorId} onChange={e => setAssignVendorId(e.target.value)}>
+                <option value="">협력업체 선택</option>
+                {vendors.length > 0 && <option value="__all__">전체 협력업체 ({vendors.length}곳)</option>}
+                {vendors.map(v => <option key={v.id} value={v.id}>{v.company_name || v.email}</option>)}
+              </select>
+            </label>
+            <div className="fld-2">
+              <label className="fld"><span>시작일</span>
+                <input type="date" value={assignStart} onChange={e => setAssignStart(e.target.value)} />
+              </label>
+              <label className="fld"><span>마감일</span>
+                <input type="date" value={assignEnd} onChange={e => setAssignEnd(e.target.value)} />
+              </label>
+            </div>
+            <button className="add-btn add-red btn-block" onClick={createEvaluation}>평가 배정하기</button>
+            {assignMsg && <div className="auth-msg success" style={{marginTop:12}}>{assignMsg}</div>}
+            {vendors.length === 0 && <div className="form-note">아직 승인된 협력업체 계정이 없어요. "회원 관리"에서 회원가입을 "협력업체"로 승인해주세요.</div>}
+          </div>
+        </aside>
       </div>
     </>
   );

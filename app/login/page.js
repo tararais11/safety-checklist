@@ -123,10 +123,6 @@ export default function LoginPage() {
             <h1>정보통신 현장의 안전,<br />한 곳에서 관리합니다</h1>
             <p className="hero-en">SAFETY &amp; HEALTH MANAGEMENT SYSTEM</p>
             <p className="lead">주기별 점검과 증빙자료, 협력업체 평가, 법령과 양식까지 <br />안전보건 업무를 한 시스템에서 확인하고 기록합니다.</p>
-            <div className="hero-btns">
-              <a href="#login-box" className="btn btn-red" onClick={() => { setMode('login'); setMsg(null); }}>로그인</a>
-              <a href="#login-box" className="btn btn-ghost" onClick={() => { setMode('signup'); setMsg(null); }}>회원가입 신청</a>
-            </div>
           </div>
 
       <div className="auth-card login-card" id="login-box">

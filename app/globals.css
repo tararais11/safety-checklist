@@ -1017,3 +1017,8 @@ a.file-link:hover .file-chip{background:#e9ecef;}
 .faq-card .faq details:last-child{border-bottom:0;}
 .faq-more{margin:18px 0 0;padding-top:18px;border-top:1px solid #eceef1;text-align:center;font-size:14px;color:var(--ink-3);}
 @media (max-width:760px){ .faq-card{padding:6px 16px 20px;} }
+
+/* 파일 '보기' 링크: 파일명과 어울리는 작은 알약 버튼 */
+.drawer-link{font-size:13.5px;}
+.file-line .drawer-link{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;padding:5px 12px;border-radius:999px;background:#fff1f1;font-size:12.5px;font-weight:700;line-height:1.4;white-space:nowrap;transition:background .15s,color .15s;}
+.file-line .drawer-link:hover,.file-link:hover .drawer-link{background:var(--red);color:#fff;}

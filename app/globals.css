@@ -982,3 +982,12 @@ a.file-link:hover .file-chip{background:#e9ecef;}
   .item:has(> .user-no) .item-body{flex:1 1 0;min-width:0;}
   .item:has(> .user-no) .item-actions{flex:1 1 100%;flex-wrap:wrap;justify-content:flex-start;gap:6px 12px;padding-left:28px;}
 }
+
+/* 로그인 상자: 모서리 살짝 둥글게 */
+.auth-card,.login-card{border-top:0;border-radius:16px;box-shadow:inset 0 4px 0 var(--red),0 30px 70px rgba(0,0,0,.4);overflow:hidden;}
+.auth-card:not(.login-card){box-shadow:inset 0 4px 0 var(--red),0 24px 40px -30px rgba(0,0,0,.35);}
+.auth-tab:first-child{border-top-left-radius:10px;}
+.auth-tab:last-child{border-top-right-radius:10px;}
+.auth-field input,.auth-field select{border-radius:10px;}
+.auth-submit{border-radius:10px;}
+.auth-msg{border-radius:10px;}

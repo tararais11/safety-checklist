@@ -17,6 +17,7 @@ import SettingsModal from './components/SettingsModal';
 import SiteFooter from './components/SiteFooter';
 import SiteHeader, { TodayBadge } from './components/SiteHeader';
 import PageHead from './components/PageHead';
+import FaqPanel from './components/FaqPanel';
 
 const VIEW_TITLES = {
   home: '홈',
@@ -28,6 +29,7 @@ const VIEW_TITLES = {
   adminUsers: '회원 관리',
   evalCreate: '평가생성',
   evalReview: '평가검토',
+  faq: '자주 묻는 질문',
 };
 
 const VIEW_ICONS = {
@@ -52,6 +54,7 @@ const VIEW_LEADS = {
   adminUsers: '가입 신청을 승인하고 사용자 권한을 관리합니다.',
   evalCreate: '평가 양식을 만들고 협력업체에 평가를 배정합니다.',
   evalReview: '협력업체가 제출한 평가와 증빙자료를 검토합니다.',
+  faq: '이용하면서 자주 묻는 질문을 확인하세요.',
 };
 
 const PERIODS = [
@@ -641,6 +644,10 @@ function DashboardInner() {
       key: 'admin', label: '관리', active: view === 'adminUsers', onClick: () => goToAdminOnlyView('adminUsers'),
       items: [{ key: 'adminUsers', label: '회원 관리', active: view === 'adminUsers', onClick: () => goToAdminOnlyView('adminUsers') }],
     }] : []),
+    {
+      key: 'faq', label: '자주 묻는 질문', active: view === 'faq', onClick: () => navigate('faq'),
+      items: [{ key: 'faq', label: '자주 묻는 질문', active: view === 'faq', onClick: () => navigate('faq') }],
+    },
   ];
   const currentGroup = menuGroups.find(g => g.items.some(it => it.active));
 
@@ -682,6 +689,8 @@ function DashboardInner() {
       {view === 'announcements' && (
         <AnnouncementsPanel isAdmin={isAdmin} openAnnouncementId={openAnnouncementId} />
       )}
+
+      {view === 'faq' && <FaqPanel />}
 
       {view === 'checklist' && isAdmin && (
         <>

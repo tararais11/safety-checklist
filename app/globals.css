@@ -1008,3 +1008,12 @@ a.file-link:hover .file-chip{background:#e9ecef;}
 .field-err:before{content:'!';display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--red);font-size:10.5px;font-weight:800;color:#fff;}
 .auth-field.has-err input,.auth-field.has-err select{border-color:var(--red);background:#fffafa;}
 .auth-field.has-err input:focus,.auth-field.has-err select:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(216,26,34,.12);}
+
+/* 로그인 후 '자주 묻는 질문' 화면 */
+.faq-card{max-width:1000px;margin:0 auto;padding:12px 32px 28px;background:#fff;border-radius:var(--card-r);box-shadow:var(--soft-shadow);}
+.faq-card .faq{max-width:none;border-top:0;}
+.faq-card .faq summary::before{border-radius:8px;}
+.faq-card .faq .a{border-radius:12px;}
+.faq-card .faq details:last-child{border-bottom:0;}
+.faq-more{margin:18px 0 0;padding-top:18px;border-top:1px solid #eceef1;text-align:center;font-size:14px;color:var(--ink-3);}
+@media (max-width:760px){ .faq-card{padding:6px 16px 20px;} }

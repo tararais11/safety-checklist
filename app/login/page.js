@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '../../lib/supabase/client';
 import SiteFooter from '../components/SiteFooter';
 import SiteHeader from '../components/SiteHeader';
+import { FAQ } from '../../lib/faqData';
 import NetArt from '../components/NetArt';
 import { LINE_ICONS } from '../components/LineIcons';
 
@@ -28,13 +29,7 @@ const STEPS = [
   { title: '업무 시작', desc: '권한에 맞는 메뉴에서 점검과 평가를 진행합니다.' },
 ];
 
-// '자주 묻는 질문'
-const FAQ = [
-  { q: '가입하면 바로 이용할 수 있나요?', a: '가입 신청 후 관리자 승인이 필요합니다. 승인 전에 로그인하면 \'가입 승인 대기 중\' 화면이 보이며, 승인이 끝나면 다시 로그인해 주세요.' },
-  { q: '협력업체도 가입할 수 있나요?', a: '네. 회원가입 화면의 회사명 칸에 회사명을 입력해 신청하면, 관리자가 확인한 뒤 협력업체로 승인합니다.' },
-  { q: '비밀번호는 어떻게 바꾸나요?', a: '로그인한 뒤 화면 맨 위의 \'설정\'을 누르고, 현재 비밀번호를 입력한 뒤 새 비밀번호로 바꿀 수 있습니다.' },
-  { q: '점검 항목은 바꿀 수 있나요?', a: '관리자는 체크리스트에서 항목을 추가 · 수정 · 삭제하고 순서를 바꿀 수 있습니다. 기본 항목은 참고용이므로 사업장 상황에 맞게 조정해 주세요.' },
-];
+// '자주 묻는 질문' 내용은 lib/faqData.js (로그인 후 화면과 함께 씀)
 
 export default function LoginPage() {
   const [mode, setMode] = useState('login'); // 'login' | 'signup'

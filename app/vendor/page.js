@@ -13,6 +13,7 @@ import SettingsModal from '../components/SettingsModal';
 import SiteFooter from '../components/SiteFooter';
 import SiteHeader, { TodayBadge } from '../components/SiteHeader';
 import PageHead from '../components/PageHead';
+import FaqPanel from '../components/FaqPanel';
 import ActionIcon from '../components/ActionIcons';
 import NetArt from '../components/NetArt';
 import { LINE_ICONS } from '../components/LineIcons';
@@ -212,6 +213,7 @@ export default function VendorPage() {
   const goResults = () => { setView('results'); setOpenEval(null); };
   const goLaw = () => { setView('lawsearch'); setOpenEval(null); };
   const goTemplates = () => { setView('templates'); setOpenEval(null); };
+  const goFaq = () => { setView('faq'); setOpenEval(null); };
   const evalTabs = [
     { key: 'inprogress', label: '평가진행', active: view === 'inprogress' && !openEval, onClick: goInprogress },
     { key: 'results', label: '평가결과', active: view === 'results' && !openEval, onClick: goResults },
@@ -225,6 +227,7 @@ export default function VendorPage() {
     { key: 'notice', label: '공지사항', active: view === 'announcements' && !openEval, onClick: goAnnouncements, items: [{ key: 'announcements', label: '공지사항', active: view === 'announcements' && !openEval, onClick: goAnnouncements }] },
     { key: 'eval', label: '평가', active: !!openEval || view === 'inprogress' || view === 'results', onClick: goInprogress, items: evalTabs },
     { key: 'lib', label: '자료실', active: (view === 'lawsearch' || view === 'templates') && !openEval, onClick: goLaw, items: libTabs },
+    { key: 'faq', label: '자주 묻는 질문', active: view === 'faq' && !openEval, onClick: goFaq, items: [{ key: 'faq', label: '자주 묻는 질문', active: view === 'faq' && !openEval, onClick: goFaq }] },
   ];
   const homeLinks = [
     { key: 'a', icon: 'notice', title: '공지사항', desc: '회사 소식', go: goAnnouncements },
@@ -569,6 +572,11 @@ export default function VendorPage() {
               <>
                 <PageHead crumbs={['공지사항', '공지사항']} title="공지사항" lead="회사 공지사항을 확인하세요." />
                 <AnnouncementsPanel isAdmin={false} openAnnouncementId={openAnnouncementId} />
+              </>
+            ) : view === 'faq' ? (
+              <>
+                <PageHead crumbs={['자주 묻는 질문', '자주 묻는 질문']} title="자주 묻는 질문" lead="이용하면서 자주 묻는 질문을 확인하세요." />
+                <FaqPanel />
               </>
             ) : view === 'lawsearch' ? (
               <>

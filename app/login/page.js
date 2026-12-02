@@ -45,18 +45,42 @@ export default function LoginPage() {
   const [companyName, setCompanyName] = useState('');
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState(null); // {type, text}
+  const [fieldErr, setFieldErr] = useState({}); // 칸 옆에 바로 보여줄 오류 { email, password, fullName, position }
   const router = useRouter();
   const supabase = createClient();
+
+  const clearErr = (key) => setFieldErr(prev => (prev[key] ? { ...prev, [key]: null } : prev));
+  const switchMode = (m) => { setMode(m); setMsg(null); setFieldErr({}); };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMsg(null);
+
+    // 입력값 먼저 확인해서, 문제가 있는 칸 옆에 바로 알려줌
+    const errs = {};
+    if (!email.trim()) errs.email = '이메일을 입력해 주세요.';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) errs.email = '이메일 형식이 맞지 않아요.';
+    if (!password) errs.password = '비밀번호를 입력해 주세요.';
+    else if (mode === 'signup' && password.length < 6) errs.password = '6자 이상 입력해 주세요.';
+    if (mode === 'signup' && !fullName.trim()) errs.fullName = '이름을 입력해 주세요.';
+    if (mode === 'signup' && !position) errs.position = '직책을 선택해 주세요.';
+    setFieldErr(errs);
+    if (Object.keys(errs).length > 0) return;
+
     setLoading(true);
 
     if (mode === 'login') {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
-        setMsg({ type: 'error', text: '로그인 실패: 이메일 또는 비밀번호를 확인해주세요.' });
+        const code = error.code || '';
+        const text = (error.message || '').toLowerCase();
+        if (code === 'email_not_confirmed' || text.includes('not confirmed')) {
+          setFieldErr({ email: '아직 이메일 인증이 끝나지 않은 계정이에요.' });
+        } else if (code === 'invalid_credentials' || text.includes('invalid login credentials')) {
+          setFieldErr({ password: '이메일 또는 비밀번호가 맞지 않아요.' });
+        } else {
+          setMsg({ type: 'error', text: '로그인 실패: 잠시 후 다시 시도해 주세요. (' + error.message + ')' });
+        }
         setLoading(false);
       } else {
         // 로딩 상태를 유지한 채로 페이지 이동 (버튼이 즉시 원상복구되지 않도록)
@@ -64,17 +88,22 @@ export default function LoginPage() {
         router.refresh();
       }
     } else {
-      if (password.length < 6) {
-        setMsg({ type: 'error', text: '비밀번호는 6자 이상이어야 합니다.' });
-        setLoading(false);
-        return;
-      }
       const { error } = await supabase.auth.signUp({
         email, password,
         options: { data: { company_name: companyName || null, full_name: fullName || null, position: position || null } },
       });
       if (error) {
-        setMsg({ type: 'error', text: '회원가입 실패: ' + error.message });
+        const code = error.code || '';
+        const text = (error.message || '').toLowerCase();
+        if (code === 'user_already_exists' || code === 'email_exists' || text.includes('already registered')) {
+          setFieldErr({ email: '이미 가입된 이메일이에요.' });
+        } else if (code === 'weak_password' || text.includes('password')) {
+          setFieldErr({ password: '더 안전한 비밀번호를 입력해 주세요. (6자 이상)' });
+        } else if (code === 'email_address_invalid' || text.includes('email')) {
+          setFieldErr({ email: '사용할 수 없는 이메일이에요.' });
+        } else {
+          setMsg({ type: 'error', text: '회원가입 실패: ' + error.message });
+        }
       } else {
         setMsg({ type: 'success', text: '가입 신청이 접수되었어요. 관리자 승인 후 로그인할 수 있습니다.' });
         setMode('login');
@@ -102,8 +131,8 @@ export default function LoginPage() {
 
       <SiteHeader
         util={[
-          { label: '로그인', href: '#login-box', on: mode === 'login', onClick: () => { setMode('login'); setMsg(null); } },
-          { label: '회원가입', href: '#login-box', on: mode === 'signup', onClick: () => { setMode('signup'); setMsg(null); } },
+          { label: '로그인', href: '#login-box', on: mode === 'login', onClick: () => switchMode('login') },
+          { label: '회원가입', href: '#login-box', on: mode === 'signup', onClick: () => switchMode('signup') },
         ]}
         groups={[
           { key: 'intro', label: '시스템 소개', href: '#intro' },
@@ -128,36 +157,38 @@ export default function LoginPage() {
       <div className="auth-card login-card" id="login-box">
         <h2>{mode === 'login' ? '회원 로그인' : '회원가입 신청'}</h2>
         <div className="auth-tabs">
-          <div className={"auth-tab" + (mode === 'login' ? ' active' : '')} onClick={() => { setMode('login'); setMsg(null); }}>
+          <div className={"auth-tab" + (mode === 'login' ? ' active' : '')} onClick={() => switchMode('login')}>
             로그인
           </div>
-          <div className={"auth-tab" + (mode === 'signup' ? ' active' : '')} onClick={() => { setMode('signup'); setMsg(null); }}>
+          <div className={"auth-tab" + (mode === 'signup' ? ' active' : '')} onClick={() => switchMode('signup')}>
             회원가입
           </div>
         </div>
 
-        <form onSubmit={handleSubmit}>
-          <div className="auth-field">
-            <label>이메일</label>
-            <input type="email" value={email} onChange={e => setEmail(e.target.value)} required />
+        <form onSubmit={handleSubmit} noValidate>
+          <div className={"auth-field" + (fieldErr.email ? " has-err" : "")}>
+            <label htmlFor="f-email">이메일{fieldErr.email && <span className="field-err" role="alert">{fieldErr.email}</span>}</label>
+            <input id="f-email" type="email" autoComplete="email" value={email} onChange={e => { setEmail(e.target.value); clearErr('email'); }} required aria-invalid={!!fieldErr.email} />
           </div>
-          <div className="auth-field">
-            <label>비밀번호</label>
-            <input type="password" value={password} onChange={e => setPassword(e.target.value)} required minLength={6} />
+          <div className={"auth-field" + (fieldErr.password ? " has-err" : "")}>
+            <label htmlFor="f-pw">비밀번호{fieldErr.password && <span className="field-err" role="alert">{fieldErr.password}</span>}</label>
+            <input id="f-pw" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={password} onChange={e => { setPassword(e.target.value); clearErr('password'); }} required minLength={6} aria-invalid={!!fieldErr.password} />
           </div>
           {mode === 'signup' && (
-            <div className="auth-field">
-              <label>이름</label>
-              <input type="text" value={fullName} onChange={e => setFullName(e.target.value)} required placeholder="예: 홍길동" />
+            <div className={"auth-field" + (fieldErr.fullName ? " has-err" : "")}>
+              <label htmlFor="f-name">이름{fieldErr.fullName && <span className="field-err" role="alert">{fieldErr.fullName}</span>}</label>
+              <input id="f-name" type="text" value={fullName} onChange={e => { setFullName(e.target.value); clearErr('fullName'); }} required placeholder="예: 홍길동" aria-invalid={!!fieldErr.fullName} />
             </div>
           )}
           {mode === 'signup' && (
-            <div className="auth-field">
-              <label>직책</label>
+            <div className={"auth-field" + (fieldErr.position ? " has-err" : "")}>
+              <label htmlFor="f-pos">직책{fieldErr.position && <span className="field-err" role="alert">{fieldErr.position}</span>}</label>
               <select
+                id="f-pos"
                 value={position}
-                onChange={e => setPosition(e.target.value)}
+                onChange={e => { setPosition(e.target.value); clearErr('position'); }}
                 required
+                aria-invalid={!!fieldErr.position}
               >
                 <option value="">직책을 선택해주세요</option>
                 <option value="현장소장">현장소장</option>
@@ -240,12 +271,12 @@ export default function LoginPage() {
             ))}
           </div>
           <div className="link-boxes">
-            <a href="#login-box" className="link-box" onClick={() => { setMode('signup'); setMsg(null); }}>
+            <a href="#login-box" className="link-box" onClick={() => switchMode('signup')}>
               <span className="quick-ico">{LINE_ICONS.eval}</span>
               <span className="quick-txt"><b>회원가입 신청</b><small>처음이면 가입을 신청하세요.</small></span>
               <span className="quick-go" aria-hidden="true">→</span>
             </a>
-            <a href="#login-box" className="link-box" onClick={() => { setMode('login'); setMsg(null); }}>
+            <a href="#login-box" className="link-box" onClick={() => switchMode('login')}>
               <span className="quick-ico">{LINE_ICONS.shield}</span>
               <span className="quick-txt"><b>로그인</b><small>승인된 계정으로 로그인하세요.</small></span>
               <span className="quick-go" aria-hidden="true">→</span>

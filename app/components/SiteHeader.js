@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 
 // 공통 머리글 (화면 모양 전용)
 // - 맨 위 작은 띠: 로그인·회원가입 / 이름·설정·로그아웃
@@ -15,6 +15,18 @@ export default function SiteHeader({ util = [], groups = [], onBrandClick, right
   // 메뉴를 클릭한 직후에는 펼침 메뉴를 닫아 두고, 커서가 메뉴 밖으로 나가면 다시 열 수 있게 해요
   const [megaClosed, setMegaClosed] = useState(false);
   const hasMega = groups.some(g => g.items && g.items.length > 0);
+  // 위 메뉴는 글자 길이에 맞춰 같은 간격으로 놓고, 펼침 메뉴 칸 너비를 위 메뉴 칸에 맞춰요 (모양 전용)
+  const gnbRef = useRef(null);
+  const [colW, setColW] = useState([]);
+  useEffect(() => {
+    const ul = gnbRef.current;
+    if (!ul) return;
+    const measure = () => setColW(Array.from(ul.children).map(li => li.getBoundingClientRect().width));
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    if (ro) ro.observe(ul);
+    return () => { if (ro) ro.disconnect(); };
+  }, [groups.length]);
 
   // 링크를 누르면 원래 동작을 그대로 실행 (주소가 있으면 그 자리로 이동)
   const run = (entry, closeMobile, closeMega) => (e) => {
@@ -59,7 +71,7 @@ export default function SiteHeader({ util = [], groups = [], onBrandClick, right
         </a>
 
         <nav className={'gnb' + (megaClosed ? ' mega-off' : '')} aria-label="주 메뉴" onMouseLeave={() => setMegaClosed(false)}>
-          <ul>
+          <ul ref={gnbRef}>
             {groups.map(g => (
               <li key={g.key}>
                 <a href={g.href || '#'} className={g.active ? 'on' : undefined} onClick={run(g, false, true)}>{g.label}</a>
@@ -72,7 +84,7 @@ export default function SiteHeader({ util = [], groups = [], onBrandClick, right
                 <div />
                 <div className="mega-cols">
                   {groups.map(g => (
-                    <ul key={g.key}>
+                    <ul key={g.key} style={colW.length === groups.length ? { flex: `0 0 ${colW[groups.indexOf(g)]}px` } : undefined}>
                       {(g.items || []).map(it => (
                         <li key={it.key}>
                           <a href={it.href || '#'} className={it.active ? 'on' : undefined} onClick={run(it, false, true)}>{it.label}</a>

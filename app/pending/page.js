@@ -4,6 +4,7 @@ export const dynamic = 'force-dynamic';
 
 import { useRouter } from 'next/navigation';
 import { createClient } from '../../lib/supabase/client';
+import { endSession } from '../../lib/session';
 import SiteHeader from '../components/SiteHeader';
 import PageHead from '../components/PageHead';
 import SiteFooter from '../components/SiteFooter';
@@ -13,7 +14,9 @@ export default function PendingPage() {
   const supabase = createClient();
 
   const handleLogout = async () => {
+    if (!confirm('정말 로그아웃 하시겠습니까?')) return;
     await supabase.auth.signOut();
+    endSession();
     router.push('/login');
     router.refresh();
   };

@@ -5,6 +5,7 @@ export const dynamic = 'force-dynamic';
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '../../lib/supabase/client';
+import { endSession } from '../../lib/session';
 import AnnouncementsPanel from '../components/AnnouncementsPanel';
 import ClipIcon from '../components/ClipIcon';
 import LawSearchPanel from '../components/LawSearchPanel';
@@ -82,6 +83,7 @@ export default function VendorPage() {
   const handleLogout = async () => {
     if (!confirm('정말 로그아웃 하시겠습니까?')) return;
     await supabase.auth.signOut();
+    endSession();
     router.push('/login');
     router.refresh();
   };

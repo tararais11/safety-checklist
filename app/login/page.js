@@ -2,9 +2,10 @@
 
 export const dynamic = 'force-dynamic';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '../../lib/supabase/client';
+import { startSession } from '../../lib/session';
 import SiteFooter from '../components/SiteFooter';
 import SiteHeader from '../components/SiteHeader';
 import { FAQ } from '../../lib/faqData';
@@ -43,6 +44,13 @@ export default function LoginPage() {
   const [fieldErr, setFieldErr] = useState({}); // 칸 옆에 바로 보여줄 오류 { email, password, fullName, position }
   const router = useRouter();
   const supabase = createClient();
+
+  // 로그인 1시간이 지나 자동 로그아웃된 경우 안내
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('expired') === '1') {
+      setMsg({ type: 'error', text: '로그인 후 1시간이 지나 자동으로 로그아웃되었어요. 다시 로그인해 주세요.' });
+    }
+  }, []);
 
   const clearErr = (key) => setFieldErr(prev => (prev[key] ? { ...prev, [key]: null } : prev));
   // 로그인 ↔ 회원가입을 바꾸면 입력했던 내용을 비움 (다른 탭으로 그대로 넘어가지 않게)
@@ -84,6 +92,8 @@ export default function LoginPage() {
         }
         setLoading(false);
       } else {
+        // 로그인 유지 1시간 타이머 시작
+        startSession();
         // 로딩 상태를 유지한 채로 페이지 이동 (버튼이 즉시 원상복구되지 않도록)
         router.push('/');
         router.refresh();

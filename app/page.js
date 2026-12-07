@@ -5,6 +5,7 @@ export const dynamic = 'force-dynamic';
 import { useState, useEffect, useCallback, useRef, Suspense } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { createClient } from '../lib/supabase/client';
+import { endSession } from '../lib/session';
 import AdminUsersPanel from './components/AdminUsersPanel';
 import AdminEvalCreatePanel from './components/AdminEvalCreatePanel';
 import AdminEvalReviewPanel from './components/AdminEvalReviewPanel';
@@ -534,6 +535,7 @@ function DashboardInner() {
   const handleLogout = async () => {
     if (!confirm('정말 로그아웃 하시겠습니까?')) return;
     await supabase.auth.signOut();
+    endSession();
     router.push('/login');
     router.refresh();
   };

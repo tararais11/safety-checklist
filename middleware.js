@@ -96,6 +96,7 @@ export async function middleware(request) {
   return response;
 }
 
+// api/keepalive: 하루 한 번 Vercel 예약 실행이 부르는 휴면 방지 주소라 로그인 확인에서 뺌
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js)$).*)'],
+  matcher: ['/((?!api/keepalive|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js)$).*)'],
 };
